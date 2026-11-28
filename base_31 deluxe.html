@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Base 31">
+    <meta name="theme-color" content="#050505">
+    <title>Base 31</title>
+
+    <!-- Ícono SVG embebido en Data-URI para pantalla de inicio y pestaña -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='22' fill='%23050505' stroke='%2333ff33' stroke-width='6'/%3E%3Ccircle cx='64' cy='64' r='42' fill='none' stroke='%23ff3333' stroke-width='4' stroke-dasharray='8 6'/%3E%3Ctext x='64' y='58' font-family='monospace' font-weight='bold' font-size='24' fill='%2333ff33' text-anchor='middle'%3EBASE%3C/text%3E%3Ctext x='64' y='88' font-family='monospace' font-weight='bold' font-size='30' fill='%23ff3333' text-anchor='middle'%3E31%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='22' fill='%23050505' stroke='%2333ff33' stroke-width='6'/%3E%3Ctext x='64' y='58' font-family='monospace' font-weight='bold' font-size='24' fill='%2333ff33' text-anchor='middle'%3EBASE%3C/text%3E%3Ctext x='64' y='88' font-family='monospace' font-weight='bold' font-size='30' fill='%23ff3333' text-anchor='middle'%3E31%3C/text%3E%3C/svg%3E">
+
+    <!-- Web App Manifest embebido en Data-URI para instalación limpia en móvil -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Base%2031%22%2C%22short_name%22%3A%22Base%2031%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23050505%22%2C%22theme_color%22%3A%22%23050505%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520128%2520128%27%253E%253Crect%2520width%3D%27128%27%2520height%3D%27128%27%2520rx%3D%2722%27%2520fill%3D%27%2523050505%27%2520stroke%3D%27%252333ff33%27%2520stroke-width%3D%276%27%2F%253E%253Ctext%2520x%3D%2764%27%2520y%3D%2758%27%2520font-family%3D%27monospace%27%2520font-weight%3D%27bold%27%2520font-size%3D%2724%27%2520fill%3D%27%252333ff33%27%2520text-anchor%3D%27middle%27%253EBASE%253C%2Ftext%253E%253Ctext%2520x%3D%2764%27%2520y%3D%2788%27%2520font-family%3D%27monospace%27%2520font-weight%3D%27bold%27%2520font-size%3D%2730%27%2520fill%3D%27%2523ff3333%27%2520text-anchor%3D%27middle%27%253E31%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --phosphor: #33ff33;
+            --phosphor-dim: #197a19;
+            --amber: #ffb000;
+            --alert: #ff3333;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--phosphor);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        /* Efectos CRT: Líneas de escaneo, viñeta y parpadeo sutil */
+        .crt-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.36) 50%),
+                radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.88) 100%);
+            background-size: 100% 4px, 100% 100%;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        .crt-flicker {
+            animation: crtFlicker 0.16s infinite alternate;
+        }
+
+        @keyframes crtFlicker {
+            0% { opacity: 0.97; }
+            100% { opacity: 1; }
+        }
+
+        /* Resplandores de Fósforo */
+        .glow-green { color: var(--phosphor); text-shadow: 0 0 8px rgba(51, 255, 51, 0.65); }
+        .glow-amber { color: var(--amber); text-shadow: 0 0 8px rgba(255, 176, 0, 0.65); }
+        .glow-red { color: var(--alert); text-shadow: 0 0 10px rgba(255, 51, 51, 0.85); }
+
+        /* Botones táctiles de Terminal */
+        .btn-crt {
+            background: rgba(10, 24, 10, 0.78);
+            border: 2px solid var(--phosphor);
+            color: var(--phosphor);
+            padding: 12px 14px;
+            font-size: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.05s ease, background-color 0.1s ease;
+            box-shadow: 0 0 8px rgba(51, 255, 51, 0.18), inset 0 0 6px rgba(51, 255, 51, 0.12);
+            display: block;
+            text-align: center;
+        }
+
+        .btn-crt:active {
+            background: var(--phosphor);
+            color: var(--bg-dark);
+            transform: scale(0.98);
+        }
+
+        .btn-amber {
+            border-color: var(--amber);
+            color: var(--amber);
+            background: rgba(26, 18, 4, 0.78);
+            box-shadow: 0 0 8px rgba(255, 176, 0, 0.2);
+        }
+
+        .btn-amber:active {
+            background: var(--amber);
+            color: var(--bg-dark);
+        }
+
+        .btn-danger {
+            border-color: var(--alert);
+            color: var(--alert);
+            background: rgba(30, 8, 8, 0.82);
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.25);
+        }
+
+        .btn-danger:active {
+            background: var(--alert);
+            color: var(--bg-dark);
+        }
+
+        /* Inputs y Selects */
+        .input-crt {
+            background: #030703;
+            border: 1.5px solid var(--phosphor-dim);
+            color: var(--phosphor);
+            padding: 9px 12px;
+            font-size: 0.98rem;
+            font-family: 'Courier New', Courier, monospace;
+            width: 100%;
+            border-radius: 6px;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .input-crt:focus {
+            border-color: var(--phosphor);
+            box-shadow: 0 0 8px rgba(51, 255, 51, 0.4);
+        }
+
+        /* Contenedores con Scroll */
+        .terminal-box {
+            border: 1.5px solid var(--phosphor-dim);
+            background: rgba(6, 14, 6, 0.9);
+            border-radius: 6px;
+            padding: 12px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--phosphor-dim) #050505;
+        }
+
+        .terminal-box::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .terminal-box::-webkit-scrollbar-track {
+            background: #050505;
+        }
+
+        .terminal-box::-webkit-scrollbar-thumb {
+            background: var(--phosphor-dim);
+            border-radius: 4px;
+        }
+
+        /* Animaciones de Tensión, Cronómetro Crítico e Incineración */
+        @keyframes pulseBorderRed {
+            0%, 100% { border-color: #551111; box-shadow: inset 0 0 10px rgba(255, 51, 51, 0.12); }
+            50% { border-color: #ff3333; box-shadow: inset 0 0 28px rgba(255, 51, 51, 0.48); }
+        }
+
+        .heartbeat-visual {
+            animation: pulseBorderRed 1s infinite;
+        }
+
+        @keyframes timerBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.03); }
+        }
+
+        .timer-critical {
+            animation: timerBlink 0.5s infinite;
+        }
+
+        @keyframes fireFlash {
+            0% { background-color: rgba(255, 60, 0, 0.35); }
+            25% { background-color: rgba(255, 160, 0, 0.5); }
+            50% { background-color: rgba(255, 30, 0, 0.25); }
+            75% { background-color: rgba(255, 100, 0, 0.45); }
+            100% { background-color: transparent; }
+        }
+
+        .burning-bg {
+            animation: fireFlash 0.45s ease-in-out 5;
+        }
+
+        /* Pantallas */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px 16px 16px 16px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="crt-flicker">
+    <div class="crt-overlay"></div>
+
+    <!-- 1. BARRA SUPERIOR FIJA (SIEMPRE VISIBLE) -->
+    <header id="top-bar" class="w-full max-w-[500px] mx-auto px-4 pt-3 pb-2 flex justify-between items-center text-xs border-b border-[#194d19] z-20 bg-[#050505]">
+        <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#33ff33] shadow-[0_0_8px_#33ff33] animate-pulse"></span>
+            <span class="tracking-wider font-bold">BASE 31 // ANTÁRTIDA</span>
+        </div>
+        <button id="btn-mute" onclick="toggleMute()" class="px-2.5 py-1 border border-[#33ff33] rounded text-[11px] font-bold uppercase tracking-wider text-[#33ff33]">
+            AUDIO: ON
+        </button>
+    </header>
+
+    <main id="app-container" class="w-full h-[calc(100dvh-42px)] flex items-center justify-center">
+
+        <!-- 2A. PANTALLA DE ARRANQUE -->
+        <section id="screen-boot" class="screen active !justify-center items-center text-center gap-6">
+            <div class="border-2 border-[#33ff33] p-6 rounded-lg bg-[#071207] w-full shadow-[0_0_25px_rgba(51,255,51,0.15)]">
+                <p class="text-xs tracking-widest text-[#ffb000] mb-1 font-bold">SISTEMA OS 31</p>
+                <p class="text-[11px] tracking-wider text-[#88ff88] opacity-85 mb-3">TERMINAL DE INVESTIGACIÓN ANTÁRTICA</p>
+                <h1 class="text-4xl font-bold glow-green tracking-wider mb-3">BASE 31</h1>
+                <div class="border border-[#ff3333] bg-[#1a0505] p-3 rounded my-4">
+                    <p class="glow-red font-bold text-sm sm:text-base tracking-widest animate-pulse">⚠ ALERTA DE AMENAZA BIOLÓGICA ⚠</p>
+                    <p class="text-xs text-[#ff9999] mt-1">INTRUSO ALIENÍGENA DETECTADO EN EL SECTOR</p>
+                </div>
+                <p class="text-[11px] opacity-80 mb-5">TOCA PARA DESBLOQUEAR AUDIO HQ Y TERMINAL</p>
+                <button class="btn-crt py-4 text-lg" onclick="bootSystem()">INICIAR SISTEMA</button>
+            </div>
+        </section>
+
+        <!-- 2B. MENÚ PRINCIPAL -->
+        <section id="screen-menu" class="screen">
+            <div class="text-center mt-2">
+                <h1 class="text-5xl font-bold glow-green tracking-widest my-1">BASE 31</h1>
+                <p class="text-xs text-[#88ff88] opacity-85 tracking-wider">DESCONFÍA DE TODOS. INCLUSO DE TI.</p>
+            </div>
+
+            <div class="terminal-box my-3 p-4 text-xs sm:text-sm leading-relaxed border-dashed">
+                <p class="glow-amber font-bold mb-1.5">&gt; REPORTE DE DAÑOS:</p>
+                <p>• Comunicaciones exteriores: <span class="glow-red font-bold">CORTADAS</span></p>
+                <p>• Temperatura exterior: <span class="glow-green font-bold">-54 °C</span></p>
+                <p class="mt-2.5 text-[#aaffaa]">Un miembro de la expedición ha sido asimilado. Descubran y quemen a La Cosa antes de 3 rondas.</p>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button class="btn-crt btn-danger py-4 text-base sm:text-lg" onclick="nav('screen-setup')">INICIAR AISLAMIENTO (JUGAR)</button>
+                <button class="btn-crt py-3.5" onclick="nav('screen-scores')">REGISTRO DE SUPERVIVENCIA</button>
+                <button class="btn-crt btn-amber py-3.5" onclick="nav('screen-rules')">ARCHIVOS CLASIFICADOS</button>
+            </div>
+        </section>
+
+        <!-- 2C. ARCHIVOS CLASIFICADOS (REGLAS CLÁSICAS) -->
+        <section id="screen-rules" class="screen">
+            <div class="text-center">
+                <h2 class="text-2xl font-bold glow-amber">ARCHIVOS CLASIFICADOS</h2>
+            </div>
+            <div class="terminal-box flex-1 my-3 text-xs sm:text-sm space-y-3 leading-relaxed text-left">
+                <div>
+                    <h3 class="glow-green font-bold text-sm border-b border-[#197a19] pb-1">1. SOBREVIVIR A LAS 3 RONDAS</h3>
+                    <p class="mt-1">Los <strong>Investigadores</strong> conocen la categoría y la palabra secreta. <strong>La Cosa</strong> NO ve la categoría y solo recibe una pista sutil para fingir ser humano.</p>
+                    <p class="mt-1"><strong>Tiempo límite por debate:</strong> Ronda 1 (<span class="glow-green">3 min</span>), Ronda 2 (<span class="glow-amber">2 min</span>) y Ronda 3 (<span class="glow-red">1 min</span>).</p>
+                    <p class="mt-1 glow-amber font-bold">Puntaje acumulativo: ¡SÓLO los sobrevivientes del equipo ganador suman +1 punto! Si mueres quemado, te vas con 0 puntos.</p>
+                </div>
+                <div>
+                    <h3 class="glow-amber font-bold text-sm border-b border-[#ffb000] pb-1">2. MODO: EL PARANOICO</h3>
+                    <p class="mt-1">El aislamiento destruyó su mente. Conoce la categoría y la palabra, pero su único objetivo es que el grupo ejecute a un humano inocente. <em>Ejemplo: Blito es el Paranoico y miente dando pistas extrañas a propósito para que Deivid y Chepo lo quemen por error. Si queman a un inocente, el Paranoico y La Cosa ganan.</em></p>
+                </div>
+                <div>
+                    <h3 class="glow-red font-bold text-sm border-b border-[#ff3333] pb-1">3. MODO: LA SIMBIOSIS</h3>
+                    <p class="mt-1">Un humano vinculado en secreto a La Cosa. <em>Ejemplo: Tu pareja es la Simbiosis Humana y Blito es La Cosa. Tu pareja sabe la palabra y quién es La Cosa, y debe mentir para proteger a Blito. Si La Cosa sobrevive, ambos roban la victoria.</em></p>
+                </div>
+            </div>
+            <button class="btn-crt" onclick="nav('screen-menu')">VOLVER</button>
+        </section>
+
+        <!-- 3. CONFIGURACIÓN DE PARTIDA (PARÁMETROS) -->
+        <section id="screen-setup" class="screen">
+            <div class="text-center">
+                <h2 class="text-xl font-bold glow-green">PARÁMETROS DE MISIÓN</h2>
+            </div>
+            <div class="flex flex-col gap-2 my-2 flex-1 overflow-hidden">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] glow-amber block mb-1">TRIPULANTES (4-12):</label>
+                        <select id="sel-players" class="input-crt" onchange="handleSetupChange()">
+                            <option value="4">4 Sujetos</option>
+                            <option value="5">5 Sujetos</option>
+                            <option value="6" selected>6 Sujetos</option>
+                            <option value="7">7 Sujetos</option>
+                            <option value="8">8 Sujetos</option>
+                            <option value="9">9 Sujetos</option>
+                            <option value="10">10 Sujetos</option>
+                            <option value="11">11 Sujetos</option>
+                            <option value="12">12 Sujetos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] glow-red block mb-1">INTRUSOS (LA COSA):</label>
+                        <select id="sel-things" class="input-crt" onchange="playKeySound()">
+                            <option value="1">1 Cosa</option>
+                            <option value="2">2 Cosas</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] glow-amber block mb-1">MODIFICADOR PSICOLÓGICO:</label>
+                    <select id="sel-mod" class="input-crt" onchange="playKeySound()">
+                        <option value="none">Sin Modificadores</option>
+                        <option value="paranoico">Activar: El Paranoico</option>
+                        <option value="simbiosis">Activar: La Simbiosis</option>
+                    </select>
+                </div>
+                <label class="text-[11px] glow-green block mt-0.5">NOMBRES DE LA TRIPULACIÓN:</label>
+                <div id="player-inputs-container" class="terminal-box flex-1 space-y-2"></div>
+            </div>
+            <div class="flex gap-2">
+                <button class="btn-crt w-1/3" onclick="nav('screen-menu')">ATRÁS</button>
+                <button class="btn-crt btn-danger w-2/3" onclick="validateSetup()">SELECCIONAR TEMA</button>
+            </div>
+        </section>
+
+        <!-- 4. ARCHIVOS DISPONIBLES (CATEGORÍAS + CONTADOR 35/35 + BOTÓN RESTAURAR) -->
+        <section id="screen-category" class="screen">
+            <div class="text-center">
+                <h2 class="text-xl font-bold glow-amber">ARCHIVOS DISPONIBLES</h2>
+            </div>
+            <div id="category-list" class="terminal-box flex-1 my-2.5 space-y-2"></div>
+            <div class="flex flex-col gap-2">
+                <button class="btn-crt btn-amber py-3 text-sm" onclick="confirmRestoreCards()">RESTAURAR ARCHIVOS (35/35)</button>
+                <button class="btn-crt py-3" onclick="nav('screen-setup')">VOLVER</button>
+            </div>
+        </section>
+
+        <!-- 5A. ENTREGAR TERMINAL -->
+        <section id="screen-pass" class="screen !justify-center items-center text-center gap-5">
+            <div class="terminal-box w-full p-6 border-2 border-[#ffb000]">
+                <p class="text-xs glow-amber tracking-widest mb-2">ENTREGAR TERMINAL A:</p>
+                <h1 id="pass-name" class="text-4xl font-bold glow-green my-4 break-words">...</h1>
+                <p class="text-xs opacity-75 mb-6">Nadie más debe mirar esta pantalla.</p>
+                <button class="btn-crt btn-amber py-4 text-lg" onclick="openReveal()">RECIBIDO</button>
+            </div>
+        </section>
+
+        <!-- 5B. REVELAR ROL -->
+        <section id="screen-reveal" class="screen !justify-between text-center">
+            <div class="mt-2">
+                <p class="text-xs opacity-75">EXPEDIENTE DE:</p>
+                <h2 id="reveal-name" class="text-2xl font-bold glow-amber">...</h2>
+            </div>
+            <div class="terminal-box my-4 p-5 min-h-[230px] flex flex-col justify-center items-center border-2 border-dashed border-[#33ff33]">
+                <div id="role-locked" class="text-center space-y-2">
+                    <p class="text-3xl">🔒</p>
+                    <p class="text-sm glow-green font-bold">DATOS ENCRIPTADOS</p>
+                </div>
+                <div id="role-unlocked" class="hidden flex-col items-center text-center w-full">
+                    <h3 id="role-badge" class="text-2xl sm:text-3xl font-bold">...</h3>
+                    <div class="w-full border-t border-[#197a19] my-2.5"></div>
+                    <div id="role-details" class="text-sm w-full"></div>
+                </div>
+            </div>
+            <button id="btn-toggle-role" class="btn-crt btn-amber py-4 text-lg" onclick="toggleRole()">TOCAR PARA REVELAR</button>
+            <button id="btn-next-turn" class="btn-crt hidden py-4 text-lg" onclick="advanceTurn()">AVANZAR</button>
+        </section>
+
+        <!-- 5C. FASE DE ANÁLISIS (DEBATE CON CRONÓMETRO PROGRESIVO: 3M / 2M / 1M) -->
+        <section id="screen-debate" class="screen">
+            <div class="text-center">
+                <p id="debate-cat" class="text-xs glow-amber font-bold">CATEGORÍA: ...</p>
+                <h1 class="text-2xl sm:text-3xl font-bold glow-red mt-0.5">FASE DE ANÁLISIS</h1>
+                <div class="inline-block border border-[#ff3333] px-3 py-0.5 bg-[#220505] mt-1 rounded">
+                    <span id="debate-round" class="text-xs sm:text-sm font-bold glow-red">RONDA 1 DE 3</span>
+                </div>
+
+                <!-- CRONÓMETRO REGRESIVO DIGITAL -->
+                <div class="mt-2 border border-[#197a19] bg-[#040c04] rounded-lg py-2 px-3 shadow-[inset_0_0_12px_rgba(51,255,51,0.12)]">
+                    <div id="debate-timer" class="text-4xl sm:text-5xl font-bold tracking-widest glow-green">03:00</div>
+                    <p id="debate-timer-msg" class="text-[11px] tracking-wider mt-0.5 opacity-85">TIEMPO RESTANTE DE ANÁLISIS</p>
+                </div>
+            </div>
+
+            <div class="terminal-box heartbeat-visual flex-1 my-2.5 p-3.5 flex flex-col justify-between">
+                <div>
+                    <p class="text-xs mb-2 text-center">Debatan antes de que el reloj llegue a cero. <span class="glow-amber">La Cosa escucha e intenta camuflarse.</span></p>
+                    <div id="debate-list" class="space-y-1 text-xs max-h-[175px] overflow-y-auto"></div>
+                </div>
+                <div class="border-t border-[#331111] pt-1.5 mt-1.5 text-center">
+                    <p id="heartbeat-status" class="text-[11px] glow-red animate-pulse">PULSO DE LA BASE: TENSIÓN</p>
+                </div>
+            </div>
+
+            <button class="btn-crt btn-danger py-3.5 sm:py-4 text-base sm:text-lg" onclick="goToVote()">INICIAR INCINERACIÓN (VOTAR)</button>
+        </section>
+
+        <!-- 5D. VOTACIÓN -->
+        <section id="screen-vote" class="screen">
+            <div class="text-center">
+                <h2 class="text-2xl font-bold glow-red">PREPARAR LANZALLAMAS</h2>
+                <p class="text-xs glow-amber">SELECCIONA AL SOSPECHOSO A INCINERAR</p>
+            </div>
+            <div id="vote-list" class="terminal-box flex-1 my-3 space-y-2"></div>
+            <button class="btn-crt" onclick="resumeDebateFromVote()">VOLVER AL DEBATE</button>
+        </section>
+
+        <!-- 5E. RESULTADO INCINERACIÓN -->
+        <section id="screen-burn" class="screen !justify-between text-center">
+            <div class="mt-3">
+                <p class="text-xs glow-red animate-pulse">DESCARGA TÉRMICA EJECUTADA</p>
+                <h1 class="text-3xl font-bold glow-amber mt-1">SUJETO INCINERADO</h1>
+            </div>
+            <div id="burn-box" class="terminal-box my-4 p-6 flex-1 flex flex-col justify-center items-center border-2">
+                <h2 id="burn-name" class="text-3xl font-bold mb-4">...</h2>
+                <div id="burn-badge" class="text-xl font-bold p-3 rounded border my-2"></div>
+                <p id="burn-info" class="text-sm mt-3"></p>
+            </div>
+            <button class="btn-crt btn-amber py-4 text-lg" onclick="evaluateTurn()">EVALUAR ESTADO</button>
+        </section>
+
+        <!-- 5F. FIN DE PARTIDA -->
+        <section id="screen-end" class="screen">
+            <div class="text-center mt-1">
+                <h1 id="end-title" class="text-3xl font-bold mt-1">...</h1>
+                <p id="end-desc" class="text-xs sm:text-sm mt-1"></p>
+            </div>
+            <div class="terminal-box flex-1 my-3 space-y-3 text-sm">
+                <div class="border border-[#197a19] bg-[#040b04] p-2 text-center rounded">
+                    <span class="opacity-75 text-xs">PALABRA SECRETA:</span>
+                    <strong id="end-word" class="glow-amber ml-1">...</strong>
+                </div>
+                <div>
+                    <h3 class="glow-green font-bold border-b border-[#197a19] pb-1 text-xs sm:text-sm">SUPERVIVIENTES VICTORIOSOS (+1 PT):</h3>
+                    <div id="end-winners" class="space-y-1 mt-1.5"></div>
+                </div>
+                <div>
+                    <h3 class="glow-amber font-bold border-b border-[#ffb000] pb-1 mt-2 text-xs">DESGLOSE DE ROLES:</h3>
+                    <div id="end-roles" class="space-y-1 text-xs mt-1"></div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button class="btn-crt w-1/2" onclick="nav('screen-scores')">PUNTAJES</button>
+                <button class="btn-crt btn-danger w-1/2" onclick="navCategory()">NUEVA PARTIDA</button>
+            </div>
+        </section>
+
+        <!-- 5G. REGISTRO DE SUPERVIVENCIA (MARCADOR) -->
+        <section id="screen-scores" class="screen">
+            <div class="text-center">
+                <h2 class="text-2xl font-bold glow-green">REGISTRO DE SUPERVIVENCIA</h2>
+            </div>
+            <div id="score-list" class="terminal-box flex-1 my-3 space-y-2"></div>
+            <div class="flex flex-col gap-2">
+                <button class="btn-crt btn-danger" onclick="resetScores()">BORRAR REGISTROS</button>
+                <button class="btn-crt" onclick="nav('screen-menu')">VOLVER AL MENÚ</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL PERSONALIZADO CRT (SIN ALERT NI CONFIRM NATIVOS) -->
+    <div id="crt-modal" class="fixed inset-0 bg-black/90 z-[200] hidden items-center justify-center p-5">
+        <div class="w-full max-w-[400px] border-2 border-[#ffb000] bg-[#071007] p-5 rounded-lg text-center shadow-[0_0_25px_rgba(255,176,0,0.3)]">
+            <h3 id="modal-title" class="text-lg font-bold glow-amber mb-2">...</h3>
+            <p id="modal-msg" class="text-sm mb-5 leading-relaxed"></p>
+            <div id="modal-btns" class="flex gap-3 justify-center"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== 1. MOTOR DE AUDIO HQ (WEB AUDIO API) ==================== */
+        let audioCtx, masterGain, compressor, reverbNode;
+        let isMuted = false, menuInterval = null, heartInterval = null, envNodes = [];
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+
+                // Compresor Dinámico masterizado para parlantes de teléfono móvil
+                compressor = audioCtx.createDynamicsCompressor();
+                compressor.threshold.value = -12;
+                compressor.knee.value = 10;
+                compressor.ratio.value = 8;
+                compressor.attack.value = 0.005;
+                compressor.release.value = 0.15;
+
+                // Ganancia Maestra
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0.92;
+
+                // Reverberación metálica procedural (ConvolverNode)
+                reverbNode = audioCtx.createConvolver();
+                const rate = audioCtx.sampleRate;
+                const length = Math.floor(rate * 2.2);
+                const impulse = audioCtx.createBuffer(2, length, rate);
+                for (let ch = 0; ch < 2; ch++) {
+                    const data = impulse.getChannelData(ch);
+                    for (let i = 0; i < length; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.8);
+                    }
+                }
+                reverbNode.buffer = impulse;
+
+                const reverbGain = audioCtx.createGain();
+                reverbGain.gain.value = 0.28;
+
+                reverbNode.connect(reverbGain);
+                reverbGain.connect(compressor);
+                compressor.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!audioCtx) return;
+                    if (document.hidden) audioCtx.suspend();
+                    else if (!isMuted) audioCtx.resume();
+                });
+            }
+            if (audioCtx.state === 'suspended' && !isMuted) {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleMute() {
+            initAudio();
+            isMuted = !isMuted;
+            const btn = document.getElementById('btn-mute');
+            btn.innerText = isMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+            btn.className = isMuted
+                ? 'px-2.5 py-1 border border-[#ff3333] text-[#ff3333] rounded text-[11px] font-bold uppercase tracking-wider'
+                : 'px-2.5 py-1 border border-[#33ff33] text-[#33ff33] rounded text-[11px] font-bold uppercase tracking-wider';
+
+            if (isMuted) {
+                stopMenuSound();
+                stopHeartbeat();
+            } else {
+                playKeySound();
+                const activeScreen = document.querySelector('.screen.active');
+                const cur = activeScreen ? activeScreen.id : '';
+                if (cur === 'screen-debate') {
+                    startHeartbeat(gameState.round);
+                } else if (['screen-menu', 'screen-rules', 'screen-setup', 'screen-category', 'screen-scores', 'screen-end'].includes(cur)) {
+                    startMenuSound();
+                }
+            }
+        }
+
+        function routeSound(node, useReverb = false) {
+            node.connect(compressor);
+            if (useReverb && reverbNode) {
+                node.connect(reverbNode);
+            }
+        }
+
+        // Teclado mecánico IBM / terminal retro de los 80
+        function playKeySound() {
+            if (isMuted || !audioCtx) return;
+            const t = audioCtx.currentTime;
+
+            const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.022), audioCtx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < d.length; i++) {
+                d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.28));
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buf;
+            const nF = audioCtx.createBiquadFilter();
+            nF.type = 'bandpass';
+            nF.frequency.value = 1600;
+            const nG = audioCtx.createGain();
+            nG.gain.value = 0.52;
+            noise.connect(nF);
+            nF.connect(nG);
+            routeSound(nG, false);
+            noise.start(t);
+
+            const osc = audioCtx.createOscillator();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(920 + Math.random() * 180, t);
+            osc.frequency.exponentialRampToValueAtTime(380, t + 0.042);
+            const oG = audioCtx.createGain();
+            oG.gain.setValueAtTime(0.08, t);
+            oG.gain.exponentialRampToValueAtTime(0.008, t + 0.042);
+            osc.connect(oG);
+            routeSound(oG, false);
+            osc.start(t);
+            osc.stop(t + 0.048);
+        }
+
+        // Pitido agudo de tensión para los últimos 10 segundos del debate
+        function playTimerBeep() {
+            if (isMuted || !audioCtx) return;
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(1480, t);
+            osc.frequency.exponentialRampToValueAtTime(1180, t + 0.09);
+            const g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.24, t);
+            g.gain.exponentialRampToValueAtTime(0.005, t + 0.09);
+            osc.connect(g);
+            routeSound(g, true);
+            osc.start(t);
+            osc.stop(t + 0.1);
+        }
+
+        // Alarma breve al agotarse el tiempo (00:00)
+        function playTimeUpAlarm() {
+            if (isMuted || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            [0, 0.2, 0.4].forEach((offset, idx) => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(idx === 2 ? 620 : 840, now + offset);
+                osc.frequency.linearRampToValueAtTime(idx === 2 ? 310 : 520, now + offset + 0.16);
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.35, now + offset);
+                g.gain.exponentialRampToValueAtTime(0.008, now + offset + 0.17);
+                osc.connect(g);
+                routeSound(g, true);
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.18);
+            });
+        }
+
+        // Música estilo John Carpenter ("The Thing") + viento antártico filtrado
+        function startMenuSound() {
+            if (isMuted || !audioCtx) return;
+            stopMenuSound();
+            const t = audioCtx.currentTime;
+
+            // Viento antártico filtrado
+            const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+            const d = buf.getChannelData(0);
+            let b0 = 0, b1 = 0;
+            for (let i = 0; i < d.length; i++) {
+                const w = Math.random() * 2 - 1;
+                b0 = 0.98 * b0 + w * 0.05;
+                b1 = 0.95 * b1 + w * 0.08;
+                d[i] = b0 + b1;
+            }
+            const wind = audioCtx.createBufferSource();
+            wind.buffer = buf;
+            wind.loop = true;
+            const wF = audioCtx.createBiquadFilter();
+            wF.type = 'bandpass';
+            wF.frequency.value = 260;
+            wF.Q.value = 2.2;
+            const wG = audioCtx.createGain();
+            wG.gain.value = 0.14;
+            wind.connect(wF);
+            wF.connect(wG);
+            routeSound(wG, true);
+            wind.start(t);
+            envNodes.push(wind);
+
+            // Acorde / dron tenso de fondo
+            const dr = audioCtx.createOscillator();
+            dr.type = 'sawtooth';
+            dr.frequency.value = 73.42;
+            const drF = audioCtx.createBiquadFilter();
+            drF.type = 'lowpass';
+            drF.frequency.value = 145;
+            const drG = audioCtx.createGain();
+            drG.gain.value = 0.07;
+            dr.connect(drF);
+            drF.connect(drG);
+            routeSound(drG, true);
+            dr.start(t);
+            envNodes.push(dr);
+
+            // Doble pulso grave de bajo ("Bum-bum...") con armónicos para celular
+            let step = 0;
+            const triggerPulse = () => {
+                if (isMuted || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const f = step % 4 === 3 ? 55.0 : 61.74;
+                [0, 0.3].forEach((dly, i) => {
+                    const o1 = audioCtx.createOscillator();
+                    o1.type = 'sawtooth';
+                    o1.frequency.value = f;
+                    const o2 = audioCtx.createOscillator();
+                    o2.type = 'sine';
+                    o2.frequency.value = f * 2;
+                    const pF = audioCtx.createBiquadFilter();
+                    pF.type = 'lowpass';
+                    pF.frequency.setValueAtTime(270, now + dly);
+                    pF.frequency.exponentialRampToValueAtTime(55, now + dly + 0.42);
+                    const pG = audioCtx.createGain();
+                    pG.gain.setValueAtTime(0.01, now + dly);
+                    pG.gain.linearRampToValueAtTime(i === 0 ? 0.48 : 0.3, now + dly + 0.03);
+                    pG.gain.exponentialRampToValueAtTime(0.008, now + dly + 0.42);
+                    o1.connect(pF);
+                    o2.connect(pF);
+                    pF.connect(pG);
+                    routeSound(pG, true);
+                    o1.start(now + dly);
+                    o2.start(now + dly);
+                    o1.stop(now + dly + 0.48);
+                    o2.stop(now + dly + 0.48);
+                });
+                step++;
+            };
+            triggerPulse();
+            menuInterval = setInterval(triggerPulse, 1900);
+        }
+
+        function stopMenuSound() {
+            if (menuInterval) {
+                clearInterval(menuInterval);
+                menuInterval = null;
+            }
+            envNodes.forEach(n => {
+                try { n.stop(); } catch (e) {}
+            });
+            envNodes = [];
+        }
+
+        // Latido cardíaco realista "Lub-Dub" progresivo + bio-escáner en Ronda 3
+        function startHeartbeat(round) {
+            stopHeartbeat();
+            if (isMuted || !audioCtx) return;
+            const ms = round === 1 ? 1050 : (round === 2 ? 720 : 460);
+            const vol = round === 1 ? 0.62 : (round === 2 ? 0.82 : 1.0);
+            const visual = document.querySelector('.heartbeat-visual');
+            if (visual) visual.style.animationDuration = `${ms}ms`;
+            const statusEl = document.getElementById('heartbeat-status');
+            if (statusEl) {
+                statusEl.innerText = round === 1
+                    ? 'PULSO DE LA BASE: TENSIÓN'
+                    : (round === 2 ? 'PULSO DE LA BASE: TAQUICARDIA' : '⚠ PULSO DE LA BASE: CRÍTICO ⚠');
+            }
+
+            heartInterval = setInterval(() => {
+                if (isMuted || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                [0, (ms / 1000) * 0.25].forEach((dly, i) => {
+                    const o = audioCtx.createOscillator();
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(i === 0 ? 74 : 62, now + dly);
+                    o.frequency.exponentialRampToValueAtTime(30, now + dly + 0.15);
+                    const g = audioCtx.createGain();
+                    g.gain.setValueAtTime(0.01, now + dly);
+                    g.gain.linearRampToValueAtTime(i === 0 ? vol : vol * 0.8, now + dly + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.008, now + dly + 0.18);
+                    o.connect(g);
+                    routeSound(g, true);
+                    o.start(now + dly);
+                    o.stop(now + dly + 0.2);
+                });
+
+                if (round === 3) {
+                    const sO = audioCtx.createOscillator();
+                    sO.type = 'sine';
+                    sO.frequency.value = 1950;
+                    const sG = audioCtx.createGain();
+                    sG.gain.setValueAtTime(0.06, now);
+                    sG.gain.exponentialRampToValueAtTime(0.005, now + 0.1);
+                    sO.connect(sG);
+                    routeSound(sG, false);
+                    sO.start(now);
+                    sO.stop(now + 0.11);
+                }
+            }, ms);
+        }
+
+        function stopHeartbeat() {
+            if (heartInterval) {
+                clearInterval(heartInterval);
+                heartInterval = null;
+            }
+        }
+
+        // Lanzallamas (chispazo + fuego filtrado) + Grito Humano vs. Chillido Alienígena
+        function playBurn(isMonster) {
+            if (isMuted || !audioCtx) return;
+            const now = audioCtx.currentTime;
+
+            // Chispazo de ignición inicial
+            const spark = audioCtx.createOscillator();
+            spark.type = 'sawtooth';
+            spark.frequency.setValueAtTime(2400, now);
+            spark.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+            const spG = audioCtx.createGain();
+            spG.gain.setValueAtTime(0.45, now);
+            spG.gain.exponentialRampToValueAtTime(0.005, now + 0.14);
+            spark.connect(spG);
+            routeSound(spG, false);
+            spark.start(now);
+            spark.stop(now + 0.15);
+
+            // Ráfaga de fuego presurizado
+            const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 2.5), audioCtx.sampleRate);
+            const d = buf.getChannelData(0);
+            let last = 0;
+            for (let i = 0; i < d.length; i++) {
+                d[i] = (last + Math.random() * 2 - 1) / 1.1;
+                last = d[i];
+                d[i] *= 3;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buf;
+            const nF = audioCtx.createBiquadFilter();
+            nF.type = 'lowpass';
+            nF.frequency.setValueAtTime(1250, now);
+            nF.frequency.exponentialRampToValueAtTime(210, now + 2.5);
+            const nG = audioCtx.createGain();
+            nG.gain.setValueAtTime(0, now);
+            nG.gain.linearRampToValueAtTime(0.8, now + 0.1);
+            nG.gain.exponentialRampToValueAtTime(0.01, now + 2.5);
+            noise.connect(nF);
+            nF.connect(nG);
+            routeSound(nG, true);
+            noise.start(now);
+
+            const sStart = now + 0.2;
+            const sDur = 2.0;
+
+            if (!isMonster) {
+                // Grito humano con formantes vocales y vibrato
+                const v = audioCtx.createOscillator();
+                v.type = 'sawtooth';
+                v.frequency.setValueAtTime(285, sStart);
+                v.frequency.linearRampToValueAtTime(410, sStart + 0.22);
+                v.frequency.exponentialRampToValueAtTime(145, sStart + sDur);
+
+                const vib = audioCtx.createOscillator();
+                vib.frequency.value = 7.5;
+                const vibG = audioCtx.createGain();
+                vibG.gain.value = 16;
+                vib.connect(vibG);
+                vibG.connect(v.frequency);
+                vib.start(sStart);
+                vib.stop(sStart + sDur);
+
+                const vG = audioCtx.createGain();
+                vG.gain.setValueAtTime(0, sStart);
+                vG.gain.linearRampToValueAtTime(0.72, sStart + 0.1);
+                vG.gain.exponentialRampToValueAtTime(0.01, sStart + sDur);
+
+                [800, 1200, 2400].forEach((f, idx) => {
+                    const b = audioCtx.createBiquadFilter();
+                    b.type = 'bandpass';
+                    b.frequency.value = f;
+                    b.Q.value = 4.2;
+                    const g = audioCtx.createGain();
+                    g.gain.value = idx === 0 ? 0.65 : 0.32;
+                    v.connect(b);
+                    b.connect(g);
+                    g.connect(vG);
+                });
+
+                routeSound(vG, true);
+                v.start(sStart);
+                v.stop(sStart + sDur);
+            } else {
+                // Chillido alienígena distorsionado + rugido gutural
+                const sh = audioCtx.createOscillator();
+                sh.type = 'sawtooth';
+                sh.frequency.setValueAtTime(520, sStart);
+                sh.frequency.exponentialRampToValueAtTime(1280, sStart + 0.38);
+                sh.frequency.exponentialRampToValueAtTime(95, sStart + sDur);
+
+                const mod = audioCtx.createOscillator();
+                mod.type = 'square';
+                mod.frequency.value = 32;
+                const modG = audioCtx.createGain();
+                modG.gain.value = 220;
+                mod.connect(modG);
+                modG.connect(sh.frequency);
+                mod.start(sStart);
+                mod.stop(sStart + sDur);
+
+                const gr = audioCtx.createOscillator();
+                gr.type = 'square';
+                gr.frequency.setValueAtTime(82, sStart);
+                gr.frequency.linearRampToValueAtTime(38, sStart + sDur);
+
+                const mF = audioCtx.createBiquadFilter();
+                mF.type = 'bandpass';
+                mF.frequency.setValueAtTime(840, sStart);
+                mF.frequency.exponentialRampToValueAtTime(190, sStart + sDur);
+                mF.Q.value = 2.1;
+
+                const mG = audioCtx.createGain();
+                mG.gain.setValueAtTime(0, sStart);
+                mG.gain.linearRampToValueAtTime(0.85, sStart + 0.1);
+                mG.gain.exponentialRampToValueAtTime(0.01, sStart + sDur);
+
+                sh.connect(mF);
+                gr.connect(mG);
+                mF.connect(mG);
+                routeSound(mG, true);
+                sh.start(sStart);
+                gr.start(sStart);
+                sh.stop(sStart + sDur);
+                gr.stop(sStart + sDur);
+            }
+        }
+
+        /* ==================== 2. BASE DE DATOS (18 CATEGORÍAS × 35 ÍTEMS = 630) ==================== */
+        const dict = {
+            "Deporte": [
+                {w:"Fútbol",h:"Balón, pasto, red"},{w:"Tenis",h:"Raqueta, red baja"},{w:"Natación",h:"Agua, respiración"},
+                {w:"Boxeo",h:"Guantes, ring"},{w:"Básquetbol",h:"Aros, botes"},{w:"Fórmula 1",h:"Velocidad, asfalto"},
+                {w:"Golf",h:"Hoyos, pasto verde"},{w:"Rugby",h:"Choques, pelota ovalada"},{w:"Ciclismo",h:"Pedales, ruta"},
+                {w:"Karate",h:"Cintas, golpes"},{w:"Surf",h:"Olas, equilibrio"},{w:"Ajedrez",h:"Piezas, mente"},
+                {w:"Voleibol",h:"Manos, red alta"},{w:"Béisbol",h:"Bate, carreras"},{w:"Atletismo",h:"Correr, saltar"},
+                {w:"Gimnasia",h:"Acrobacias, colchoneta"},{w:"Esquí",h:"Nieve, descenso"},{w:"Patinaje",h:"Ruedas o hielo"},
+                {w:"Escalada",h:"Rocas, arnés"},{w:"Esgrima",h:"Espadas, máscaras"},{w:"Ping Pong",h:"Mesa chica, paletas"},
+                {w:"MMA",h:"Jaula, golpes libres"},{w:"Tiro con Arco",h:"Flechas, diana"},{w:"Maratón",h:"Muchos kilómetros"},
+                {w:"Judo",h:"Llaves, tatami"},{w:"Halterofilia",h:"Discos pesados, barra"},{w:"Remo",h:"Palas, bote"},
+                {w:"Polo",h:"Caballos, tacos largos"},{w:"Snowboard",h:"Tabla única, montaña"},{w:"Triatlón",h:"Tres pruebas seguidas"},
+                {w:"Balonmano",h:"Pases rápidos, portería"},{w:"Motocross",h:"Barro, saltos con motor"},{w:"Pádel",h:"Paredes de cristal"},
+                {w:"Sumo",h:"Círculo, empujones"},{w:"Skateboarding",h:"Trucos, cuatro ruedas"}
+            ],
+            "Actualidad": [
+                {w:"Inteligencia Artificial",h:"Computadoras que piensan"},{w:"Inflación",h:"Todo más caro"},{w:"Cambio Climático",h:"Calor global"},
+                {w:"Redes Sociales",h:"Likes, fotos"},{w:"Criptomonedas",h:"Dinero digital"},{w:"Teletrabajo",h:"Casa, computador"},
+                {w:"Autos Eléctricos",h:"Baterías, sin bencina"},{w:"Drones",h:"Vuelan con control"},{w:"Streaming",h:"Ver series por internet"},
+                {w:"Ciberataque",h:"Hackers y robos digitales"},{w:"Turismo Espacial",h:"Viajar fuera del planeta"},{w:"Fake News",h:"Mentiras virales"},
+                {w:"Influencers",h:"Famosos de internet"},{w:"Realidad Virtual",h:"Lentes 3D"},{w:"Energía Solar",h:"Paneles al sol"},
+                {w:"Delivery",h:"Comida a la puerta"},{w:"Podcast",h:"Audios largos"},{w:"Código QR",h:"Cuadrito para escanear"},
+                {w:"Huelga",h:"Gente marchando"},{w:"Reciclaje",h:"Basura reutilizada"},{w:"Cámaras de Vigilancia",h:"Vigilan calles"},
+                {w:"Billetera Digital",h:"Pagar con el celular"},{w:"Sequía",h:"Falta de agua"},{w:"Satélites",h:"Orbitan la tierra"},
+                {w:"Impresión 3D",h:"Fabricar capas de plástico"},{w:"Algoritmos",h:"Deciden qué ves en pantalla"},{w:"Telemedicina",h:"Consulta médica por cámara"},
+                {w:"Nube Digital",h:"Guardar archivos sin disco"},{w:"Metaverso",h:"Mundo virtual compartido"},{w:"Comercio Electrónico",h:"Comprar sin ir a la tienda"},
+                {w:"Microchips",h:"Cerebro de los aparatos"},{w:"Biotecnología",h:"Ciencia aplicada a seres vivos"},{w:"Huella de Carbono",h:"Rastro de contaminación"},
+                {w:"Energía Eólica",h:"Aspas gigantes con viento"},{w:"Reconocimiento Facial",h:"Desbloquear con la cara"}
+            ],
+            "Cine": [
+                {w:"La Cosa",h:"Monstruo en la nieve"},{w:"El Padrino",h:"Mafia italiana"},{w:"Star Wars",h:"Naves, espadas láser"},
+                {w:"Titanic",h:"Barco hundido, romance"},{w:"Jurassic Park",h:"Dinosaurios vivos"},{w:"Matrix",h:"Mundo falso de máquinas"},
+                {w:"Alien",h:"Monstruo en la nave"},{w:"El Señor de los Anillos",h:"Magia, orcos, anillo"},{w:"Terminator",h:"Robot del futuro"},
+                {w:"El Exorcista",h:"Niña poseída"},{w:"Volver al Futuro",h:"Auto viaja en el tiempo"},{w:"Gladiador",h:"Roma, arena, espadas"},
+                {w:"Pulp Fiction",h:"Mafiosos y bailes"},{w:"El Resplandor",h:"Hotel, locura, hacha"},{w:"Tiburón",h:"Playa, bestia marina"},
+                {w:"Inception",h:"Meterse en los sueños"},{w:"Forrest Gump",h:"Correr, chocolates"},{w:"Rocky",h:"Boxeador campeón"},
+                {w:"El Silencio de los Inocentes",h:"Caníbal inteligente"},{w:"Indiana Jones",h:"Látigo, tesoros"},{w:"Psicosis",h:"Ducha, motel"},
+                {w:"Avatar",h:"Planeta azul"},{w:"Mad Max",h:"Desierto, autos locos"},{w:"El Club de la Pelea",h:"No hablar de esto"},
+                {w:"Interestelar",h:"Agujero negro y tiempo"},{w:"Toy Story",h:"Juguetes con vida"},{w:"Harry Potter",h:"Escuela de magia"},
+                {w:"El Rey León",h:"Sabana y herencia"},{w:"Joker",h:"Payaso en crisis"},{w:"Parásitos",h:"Sótano y mansión"},
+                {w:"E.T.",h:"Bicicleta voladora"},{w:"Depredador",h:"Cazador invisible en la selva"},{w:"Blade Runner",h:"Replicantes bajo la lluvia"},
+                {w:"Bastardos sin Gloria",h:"Cine incendiado en guerra"},{w:"El Sexto Sentido",h:"Ver gente muerta"}
+            ],
+            "Cosas en la Casa": [
+                {w:"Refrigerador",h:"Frío para comida"},{w:"Microondas",h:"Calienta rápido"},{w:"Lavadora",h:"Limpia ropa"},
+                {w:"Espejo",h:"Reflejo"},{w:"Almohada",h:"Para la cabeza"},{w:"Aspiradora",h:"Chupa polvo"},
+                {w:"Licuadora",h:"Hace jugos"},{w:"Control Remoto",h:"Cambia la tele"},{w:"Llaves",h:"Abren puertas"},
+                {w:"Plancha",h:"Saca arrugas"},{w:"Cortinas",h:"Tapan ventanas"},{w:"Reloj de Pared",h:"Da la hora"},
+                {w:"Tostadora",h:"Pan crujiente"},{w:"Sartén",h:"Fríe comida"},{w:"Sofá",h:"Para sentarse en el living"},
+                {w:"Escoba",h:"Barre el piso"},{w:"Hervidor",h:"Agua caliente"},{w:"Colchón",h:"Para dormir"},
+                {w:"Ventilador",h:"Da viento"},{w:"Estufa",h:"Da calor"},{w:"Secador de Pelo",h:"Cabello seco"},
+                {w:"Basurero",h:"Para los desechos"},{w:"Lámpara",h:"Da luz"},{w:"Alfombra",h:"Cubre el piso"},
+                {w:"Cafetera",h:"Prepara bebida oscura"},{w:"Horno",h:"Asa y hornea"},{w:"Tenedor",h:"Pincha alimentos"},
+                {w:"Toalla",h:"Seca el cuerpo"},{w:"Inodoro",h:"En el baño"},{w:"Ducha",h:"Agua desde arriba"},
+                {w:"Silla",h:"Cuatro patas, respaldo"},{w:"Mesa",h:"Para comer encima"},{w:"Vela",h:"Cera y llama"},
+                {w:"Cargador",h:"Da batería"},{w:"Caja de Herramientas",h:"Martillo y destornillador"}
+            ],
+            "Profesiones": [
+                {w:"Bombero",h:"Apaga fuego"},{w:"Cirujano",h:"Opera pacientes"},{w:"Piloto",h:"Vuela aviones"},
+                {w:"Detective",h:"Investiga crímenes"},{w:"Chef",h:"Cocina rico"},{w:"Arquitecto",h:"Diseña casas"},
+                {w:"Electricista",h:"Cables y luz"},{w:"Periodista",h:"Da noticias"},{w:"Veterinario",h:"Cura animales"},
+                {w:"Mecánico",h:"Arregla autos"},{w:"Abogado",h:"Defiende en juicios"},{w:"Astronauta",h:"Viaja al espacio"},
+                {w:"Profesor",h:"Enseña en clases"},{w:"Carpintero",h:"Trabaja madera"},{w:"Fotógrafo",h:"Saca fotos"},
+                {w:"Buzo",h:"Bajo el agua"},{w:"Psicólogo",h:"Escucha problemas"},{w:"Minero",h:"Saca minerales"},
+                {w:"Paramédico",h:"Ambulancia"},{w:"Juez",h:"Da sentencia"},{w:"Soldador",h:"Junta metales con chispas"},
+                {w:"Arqueólogo",h:"Busca cosas antiguas"},{w:"Guardia",h:"Vigila entradas"},{w:"Panadero",h:"Hace pan"},
+                {w:"Dentista",h:"Revisa muelas"},{w:"Enfermera",h:"Asiste en clínica"},{w:"Programador",h:"Escribe código"},
+                {w:"Contador",h:"Números e impuestos"},{w:"Agricultor",h:"Cosecha la tierra"},{w:"Pintor",h:"Brochas y muros"},
+                {w:"Peluquero",h:"Tijeras y cabello"},{w:"Músico",h:"Toca instrumentos"},{w:"Actor",h:"Interpreta papeles"},
+                {w:"Geólogo",h:"Estudia rocas y tierra"},{w:"Traductor",h:"Pasa de un idioma a otro"}
+            ],
+            "Hospital": [
+                {w:"Bisturí",h:"Cuchillo médico"},{w:"Estetoscopio",h:"Para oír el corazón"},{w:"Ambulancia",h:"Auto con sirena"},
+                {w:"Radiografía",h:"Foto de huesos"},{w:"Jeringa",h:"Pincha y saca sangre"},{w:"Quirófano",h:"Sala de operaciones"},
+                {w:"Camilla",h:"Cama con ruedas"},{w:"Anestesia",h:"Dormir sin dolor"},{w:"Suero",h:"Agua a la vena"},
+                {w:"Desfibrilador",h:"Golpe eléctrico al pecho"},{w:"Termómetro",h:"Mide fiebre"},{w:"Yeso",h:"Inmoviliza huesos"},
+                {w:"Silla de Ruedas",h:"Para el que no camina"},{w:"Mascarilla",h:"Cubre boca y nariz"},{w:"Monitor Vital",h:"Pantalla con latidos"},
+                {w:"Sala de Espera",h:"Donde aguardas turno"},{w:"Receta Médica",h:"Papel con remedios"},{w:"Incubadora",h:"Bebés prematuros"},
+                {w:"Bolsa de Sangre",h:"Líquido rojo en bolsa"},{w:"Sutura",h:"Coser la piel"},{w:"Muletas",h:"Para caminar con yeso"},
+                {w:"Guantes de Látex",h:"Manos limpias"},{w:"Resonancia",h:"Tubo ruidoso para el cuerpo"},{w:"UCI",h:"Sala más grave"},
+                {w:"Pastillas",h:"Medicina sólida"},{w:"Jarabe",h:"Medicina líquida"},{w:"Venda",h:"Envuelve heridas"},
+                {w:"Oxígeno",h:"Tubo para respirar"},{w:"Urgencias",h:"Atención inmediata"},{w:"Vacuna",h:"Inyección preventiva"},
+                {w:"Ecografía",h:"Imagen con gel y ondas"},{w:"Tensiómetro",h:"Aprieta el brazo"},{w:"Gasa Estéril",h:"Tela limpia para curar"},
+                {w:"Analgésico",h:"Quita el dolor"},{w:"Morgue",h:"Sala fría final"}
+            ],
+            "Videojuegos": [
+                {w:"Super Mario",h:"Saltos, tortugas"},{w:"Minecraft",h:"Cubos, construir"},{w:"GTA",h:"Robar autos, tiros"},
+                {w:"Tetris",h:"Fichas que caen"},{w:"Resident Evil",h:"Zombis, terror"},{w:"Zelda",h:"Espada, aventuras"},
+                {w:"Pac-Man",h:"Comer bolitas, fantasmas"},{w:"Mortal Kombat",h:"Peleas sangrientas"},{w:"Among Us",h:"Impostor en la nave"},
+                {w:"Counter-Strike",h:"Policías vs terroristas"},{w:"Pokémon",h:"Atrapar monstruos"},{w:"God of War",h:"Dioses, furia"},
+                {w:"The Last of Us",h:"Sobrevivir hongos zombis"},{w:"Silent Hill",h:"Niebla, miedo"},{w:"Street Fighter",h:"Peleas callejeras 2D"},
+                {w:"FIFA",h:"Fútbol virtual"},{w:"Call of Duty",h:"Guerra, disparos"},{w:"Red Dead Redemption",h:"Vaqueros, caballos"},
+                {w:"Sonic",h:"Erizo veloz"},{w:"Dark Souls",h:"Muy difícil de ganar"},{w:"Los Sims",h:"Vida virtual"},
+                {w:"League of Legends",h:"Destruir nexo rival"},{w:"Halo",h:"Soldado verde del espacio"},{w:"Doom",h:"Disparar a demonios"},
+                {w:"Fortnite",h:"Construir y disparar"},{w:"World of Warcraft",h:"Mundo online de fantasía"},{w:"Overwatch",h:"Héroes en equipo"},
+                {w:"Hollow Knight",h:"Insecto caballero subterráneo"},{w:"Crash Bandicoot",h:"Marsupial girando por cajas"},{w:"Metal Gear Solid",h:"Sigilo y cajas de cartón"},
+                {w:"Assassin's Creed",h:"Capucha y saltos en historia"},{w:"Skyrim",h:"Dragones y gritos nórdicos"},{w:"Portal",h:"Pistola de agujeros"},
+                {w:"Cuphead",h:"Caricatura antigua difícil"},{w:"Elden Ring",h:"Mundo abierto oscuro"}
+            ],
+            "Animales": [
+                {w:"Tiburón",h:"Dientes bajo el mar"},{w:"Camaleón",h:"Cambia de color"},{w:"Lobo",h:"Aúlla a la luna"},
+                {w:"Pulpo",h:"Tentáculos y tinta"},{w:"Águila",h:"Vuela alto, garras"},{w:"Murciélago",h:"Vuela de noche"},
+                {w:"Cobra",h:"Serpiente con veneno"},{w:"Pingüino",h:"Ave del frío"},{w:"Oso Polar",h:"Blanco gigante"},
+                {w:"Escorpión",h:"Aguijón y pinzas"},{w:"Cocodrilo",h:"Reptil de río enorme"},{w:"Búho",h:"Ojos grandes de noche"},
+                {w:"León",h:"Rey de la selva"},{w:"Elefante",h:"Trompa grande"},{w:"Guepardo",h:"Corre muy rápido"},
+                {w:"Delfín",h:"Salta en el agua"},{w:"Gorila",h:"Mono gigante"},{w:"Canguro",h:"Salta con bolsa"},
+                {w:"Piraña",h:"Pez carnívoro"},{w:"Tarántula",h:"Araña peluda"},{w:"Hipopótamo",h:"Gordo en el río"},
+                {w:"Ornitorrinco",h:"Pico de pato"},{w:"Cuervo",h:"Pájaro negro listo"},{w:"Ballena",h:"Gigante del mar"},
+                {w:"Jirafa",h:"Cuello muy alto"},{w:"Tigre",h:"Rayas naranjas y negras"},{w:"Rinoceronte",h:"Cuerno en el hocico"},
+                {w:"Foca",h:"Aplaude en el hielo"},{w:"Zorro",h:"Astuto y cola peluda"},{w:"Medusa",h:"Transparente y pica en el mar"},
+                {w:"Tortuga",h:"Casa en la espalda"},{w:"Cóndor",h:"Ave gigante de los Andes"},{w:"Hiena",h:"Risa en la sabana"},
+                {w:"Pantera",h:"Felino oscuro sigiloso"},{w:"Calamar Gigante",h:"Monstruo de las profundidades"}
+            ],
+            "Historia": [
+                {w:"Imperio Romano",h:"Gladiadores, césares"},{w:"Revolución Francesa",h:"Guillotina, reyes cayendo"},{w:"Segunda Guerra Mundial",h:"Aliados vs Eje"},
+                {w:"Llegada a la Luna",h:"Astronautas 1969"},{w:"Antiguo Egipto",h:"Faraones, pirámides"},{w:"Guerra Fría",h:"EEUU vs Rusia"},
+                {w:"Vikingos",h:"Barcos, hachas, norte"},{w:"Muro de Berlín",h:"Dividía Alemania"},{w:"Peste Negra",h:"Enfermedad medieval"},
+                {w:"Caballo de Troya",h:"Madera con soldados"},{w:"Chernóbil",h:"Radiación soviética"},{w:"Imperio Inca",h:"Machu Picchu"},
+                {w:"Revolución Industrial",h:"Máquinas y vapor"},{w:"Samuráis",h:"Espadas japonesas"},{w:"Imprenta",h:"Primeros libros"},
+                {w:"Primera Guerra Mundial",h:"Trincheras y gas"},{w:"Independencia",h:"Liberar un país"},{w:"Imperio Azteca",h:"Pirámides en México"},
+                {w:"Fiebre del Oro",h:"Buscar pepitas en el río"},{w:"Renacimiento",h:"Da Vinci, arte nuevo"},{w:"Ruta de la Seda",h:"Comercio antiguo a Asia"},
+                {w:"Guerra de Vietnam",h:"Selva, helicópteros"},{w:"Brujas de Salem",h:"Juicios y hogueras"},{w:"Conquista de la Antártida",h:"Expediciones al hielo"},
+                {w:"Grecia Antigua",h:"Filósofos y democracia"},{w:"Edad Media",h:"Castillos y feudos"},{w:"Cruzadas",h:"Caballeros a Tierra Santa"},
+                {w:"Descubrimiento de América",h:"Carabelas en 1492"},{w:"Revolución Rusa",h:"Caída de los zares"},{w:"Espartanos",h:"Guerreros de escudo y lanza"},
+                {w:"Piratas del Caribe",h:"Galeones y tesoros"},{w:"Caída de Constantinopla",h:"Fin del imperio bizantino"},{w:"Revolución Mexicana",h:"Pancho Villa y Zapata"},
+                {w:"Guerra de Secesión",h:"Norte contra Sur en EEUU"},{w:"Imperio Mongol",h:"Jinetes de las estepas"}
+            ],
+            "Intelectual": [
+                {w:"Agujero Negro",h:"Traga la luz en el espacio"},{w:"Filosofía",h:"Pensar por qué existimos"},{w:"Relatividad",h:"Einstein, tiempo y espacio"},
+                {w:"ADN",h:"Código genético"},{w:"Psicoanálisis",h:"Freud, el inconsciente"},{w:"Física Cuántica",h:"Ciencia de partículas"},
+                {w:"Mitología Griega",h:"Zeus y compañía"},{w:"Paradoja Temporal",h:"Viajar y cambiar el pasado"},{w:"Evolución",h:"Darwin, monos a humanos"},
+                {w:"Criptografía",h:"Códigos secretos"},{w:"Lógica",h:"Razonamiento puro"},{w:"Ética",h:"Saber qué es bueno o malo"},
+                {w:"Efecto Mariposa",h:"Acción chica, gran impacto"},{w:"Gato de Schrödinger",h:"Vivo y muerto a la vez"},{w:"Caverna de Platón",h:"Sombras vs realidad"},
+                {w:"Números Primos",h:"No se dividen fácil"},{w:"Entropía",h:"Desorden del universo"},{w:"Test de Turing",h:"¿Máquina o humano?"},
+                {w:"Efecto Placebo",h:"Sanar por creer"},{w:"Paradoja de Fermi",h:"¿Dónde están los aliens?"},{w:"Proporción Áurea",h:"Matemática en la belleza"},
+                {w:"Selección Natural",h:"Sobrevive el más apto"},{w:"Nihilismo",h:"Nada tiene sentido"},{w:"Multiverso",h:"Universos paralelos"},
+                {w:"Neurociencia",h:"Estudio del cerebro"},{w:"Estoicismo",h:"Controlar tus emociones"},{w:"Inteligencia Emocional",h:"Entender sentimientos propios"},
+                {w:"Teoría del Caos",h:"Impredecible en sistemas"},{w:"Big Bang",h:"Origen del cosmos"},{w:"Antropología",h:"Culturas humanas"},
+                {w:"Lingüística",h:"Estructura de los idiomas"},{w:"Alquimia",h:"Convertir plomo en oro"},{w:"Astronomía",h:"Estrellas y galaxias"},
+                {w:"Geopolítica",h:"Poder entre naciones"},{w:"Metafísica",h:"Más allá de lo físico"}
+            ],
+            "Música": [
+                {w:"Guitarra Eléctrica",h:"Cuerdas con distorsión"},{w:"Rock",h:"Batería, guitarras, rebeldía"},{w:"Sinfonía",h:"Música clásica de orquesta"},
+                {w:"Batería",h:"Palos y tambores"},{w:"Jazz",h:"Improvisación con saxo"},{w:"Sintetizador",h:"Teclado de sonidos raros"},
+                {w:"Ópera",h:"Canto agudo teatral"},{w:"Vinilo",h:"Disco negro antiguo"},{w:"Rap",h:"Rimas rápidas habladas"},
+                {w:"Concierto",h:"Música en vivo masiva"},{w:"Piano",h:"Teclas blancas y negras"},{w:"Banda Sonora",h:"Música de película"},
+                {w:"Heavy Metal",h:"Gritos, guitarras rápidas"},{w:"Saxofón",h:"Viento de metal curvo"},{w:"Violín",h:"Cuerda frotada bajo el mentón"},
+                {w:"Karaoke",h:"Cantar leyendo la letra"},{w:"Cumbia",h:"Para bailar en fiestas"},{w:"Reggae",h:"Bob Marley, ritmo relax"},
+                {w:"Electrónica",h:"DJ, beats sintéticos"},{w:"Bajo",h:"Cuerdas gruesas, ritmo grave"},{w:"Tango",h:"Baile de pareja argentino"},
+                {w:"Acordeón",h:"Se estira y encoge"},{w:"Coro",h:"Muchos cantando juntos"},{w:"Festival",h:"Bandas al aire libre"},
+                {w:"Punk",h:"Rápido, crudo y rebelde"},{w:"Blues",h:"Melancolía y guitarra"},{w:"Trompeta",h:"Metal con tres pistones"},
+                {w:"DJ",h:"Mezcla pistas en fiesta"},{w:"Partitura",h:"Notas escritas en líneas"},{w:"Orquesta",h:"Director y muchos músicos"},
+                {w:"Salsa",h:"Ritmo caribeño intenso"},{w:"Guitarra Acústica",h:"Caja de madera hueca"},{w:"Flauta",h:"Tubo con agujeros"},
+                {w:"Reggaetón",h:"Ritmo urbano latino"},{w:"Metrónomo",h:"Marca el tempo tic-tac"}
+            ],
+            "Dibujos Animados": [
+                {w:"Los Simpson",h:"Familia amarilla"},{w:"Dragon Ball",h:"Goku, peleas, esferas"},{w:"Tom y Jerry",h:"Gato persigue ratón"},
+                {w:"Bob Esponja",h:"Vive en una piña"},{w:"Scooby-Doo",h:"Perro resuelve misterios"},{w:"Rick and Morty",h:"Abuelo loco y portales"},
+                {w:"Caballeros del Zodiaco",h:"Armaduras y constelaciones"},{w:"Correcaminos",h:"Coyote nunca lo atrapa"},{w:"Batman",h:"Murciélago animado"},
+                {w:"Coraje el Perro Cobarde",h:"Perro rosado miedoso"},{w:"Avatar Aang",h:"Domina los 4 elementos"},{w:"Looney Tunes",h:"Bugs Bunny y amigos"},
+                {w:"Los Picapiedra",h:"Cavernícolas modernos"},{w:"Tortugas Ninja",h:"Mutantes, pizza, alcantarilla"},{w:"He-Man",h:"Por el poder de Grayskull"},
+                {w:"ThunderCats",h:"Felinos cósmicos"},{w:"Futurama",h:"Fry y Bender en el 3000"},{w:"South Park",h:"Niños groseros de papel"},
+                {w:"Laboratorio de Dexter",h:"Niño genio de laboratorio"},{w:"Chicas Superpoderosas",h:"Azúcar, flores y colores"},{w:"Evangelion",h:"Robots vs Ángeles"},
+                {w:"Supercampeones",h:"Fútbol que no termina nunca"},{w:"Hey Arnold",h:"Cabeza de balón"},{w:"Pinky y Cerebro",h:"Ratones conquistan el mundo"},
+                {w:"Naruto",h:"Ninja rubio de la aldea"},{w:"One Piece",h:"Piratas de goma y tesoros"},{w:"Hora de Aventura",h:"Niño y perro mágico"},
+                {w:"Un Show Más",h:"Mapache y arrendajo flojos"},{w:"Gravity Falls",h:"Cabaña del misterio y diarios"},{w:"Ben 10",h:"Reloj que transforma en aliens"},
+                {w:"Pokémon Anime",h:"Ash y su ratón eléctrico"},{w:"Garfield",h:"Gato gordo ama lasaña"},{w:"Pantera Rosa",h:"Felino elegante sin hablar"},
+                {w:"Rugrats",h:"Bebés en pañales aventureros"},{w:"Johnny Bravo",h:"Rubio musculoso presumido"}
+            ],
+            "Comidas y Bebidas": [
+                {w:"Asado",h:"Carne al carbón"},{w:"Pizza",h:"Masa redonda con queso"},{w:"Sushi",h:"Arroz y pescado crudo"},
+                {w:"Empanada",h:"Masa rellena cerrada"},{w:"Completo",h:"Pan, salchicha, palta"},{w:"Hamburguesa",h:"Carne entre pan"},
+                {w:"Cerveza",h:"Líquido en botella con espuma"},{w:"Café",h:"Líquido oscuro para despertar"},{w:"Vino",h:"Uva fermentada"},
+                {w:"Tacos",h:"Tortilla mexicana rellena"},{w:"Helado",h:"Postre congelado"},{w:"Chocolate",h:"Dulce oscuro de cacao"},
+                {w:"Ceviche",h:"Pescado con limón"},{w:"Pastel de Choclo",h:"Maíz molido al horno"},{w:"Papas Fritas",h:"Bastones amarillos con sal"},
+                {w:"Lasaña",h:"Capas de pasta y carne"},{w:"Ramen",h:"Sopa asiática con fideos"},{w:"Whisky",h:"Licor fuerte en vaso corto"},
+                {w:"Mate",h:"Yerba y agua caliente"},{w:"Cazuela",h:"Caldo con carne y papas"},{w:"Paella",h:"Arroz amarillo español"},
+                {w:"Croissant",h:"Pan francés con forma de luna"},{w:"Pisco Sour",h:"Trago con limón y espuma"},{w:"Cabritas",h:"Maíz que explota"},
+                {w:"Sopaipillas",h:"Masa frita redonda para lluvia"},{w:"Churrasco",h:"Carne fina en pan"},{w:"Espaguetis",h:"Fideos largos con salsa"},
+                {w:"Curanto",h:"Mariscos cocidos bajo tierra"},{w:"Té",h:"Bolsita en agua hirviendo"},{w:"Jugo Natural",h:"Fruta exprimida"},
+                {w:"Panqueques",h:"Masa delgada con manjar"},{w:"Tiramisú",h:"Postre italiano con café"},{w:"Tortilla de Papas",h:"Huevo y patatas sartén"},
+                {w:"Limonada",h:"Ácida y refrescante"},{w:"Nachos",h:"Triángulos de maíz con queso"}
+            ],
+            "Terror y Misterio": [
+                {w:"Ouija",h:"Tabla para hablar con muertos"},{w:"Hombre Lobo",h:"Se transforma con luna llena"},{w:"Vampiro",h:"Chupa sangre, odia el sol"},
+                {w:"Zombi",h:"Muerto que camina"},{w:"Casa Embrujada",h:"Fantasmas adentro"},{w:"Triángulo de las Bermudas",h:"Barcos desaparecen ahí"},
+                {w:"Área 51",h:"Base militar con aliens"},{w:"Lago Ness",h:"Monstruo en el agua"},{w:"Pie Grande",h:"Peludo gigante en el bosque"},
+                {w:"Chupacabras",h:"Monstruo del campo"},{w:"Parálisis del Sueño",h:"Despertar y no moverse"},{w:"Muñeco Poseído",h:"Juguete maldito"},
+                {w:"Cementerio",h:"Tumbas y cruces"},{w:"OVNI",h:"Platillo volador"},{w:"Jack el Destripador",h:"Asesino de Londres antiguo"},
+                {w:"Combustión Espontánea",h:"Quemar sin razón"},{w:"Déjà Vu",h:"Sentir que ya lo viviste"},{w:"Secta",h:"Grupo secreto fanático"},
+                {w:"Manicomio",h:"Locos encerrados"},{w:"Caminante Blanco",h:"Hielo y muerte"},{w:"Doppelgänger",h:"Tu doble fantasmal"},
+                {w:"Exorcismo",h:"Sacar al demonio"},{w:"Pesadilla",h:"Sueño muy malo"},{w:"Barco Fantasma",h:"Navega sin gente"},
+                {w:"Bruja",h:"Aquelarre y hechizos"},{w:"Momia",h:"Vendas en pirámide"},{w:"Gárgola",h:"Estatua de piedra en techo"},
+                {w:"Poltergeist",h:"Objetos que vuelan solos"},{w:"Catacumbas",h:"Túneles llenos de huesos"},{w:"Fantasma",h:"Sábana o sombra transparente"},
+                {w:"Maldición",h:"Condena sobrenatural"},{w:"Niebla",h:"No ves a dos metros"},{w:"Espantapájaros",h:"Muñeco de paja en el campo"},
+                {w:"Bosque Oscuro",h:"Perderse entre árboles de noche"},{w:"Sesión Espiritista",h:"Manos tomadas en círculo"}
+            ],
+            "Series de TV": [
+                {w:"Breaking Bad",h:"Profesor que hace droga"},{w:"Game of Thrones",h:"Dragones y tronos"},{w:"Stranger Things",h:"Niños vs monstruo de otra dimensión"},
+                {w:"The Walking Dead",h:"Sobrevivir zombis"},{w:"Los Expedientes X",h:"Mulder y Scully"},{w:"Chernobyl",h:"Desastre nuclear"},
+                {w:"El Juego del Calamar",h:"Jugar para no morir"},{w:"Black Mirror",h:"Tecnología oscura"},{w:"Lost",h:"Isla misteriosa"},
+                {w:"The Office",h:"Comedia en la oficina"},{w:"Friends",h:"6 amigos en NY"},{w:"Dark",h:"Viajes en el tiempo alemán"},
+                {w:"La Casa de Papel",h:"Robar el banco con máscaras"},{w:"The Mandalorian",h:"Cazarrecompensas y niño verde"},{w:"Los Soprano",h:"Mafioso va al psicólogo"},
+                {w:"Better Call Saul",h:"Abogado tramposo"},{w:"Peaky Blinders",h:"Gángsters ingleses de época"},{w:"Vikingos",h:"Ragnar y sus barcos"},
+                {w:"The Boys",h:"Superhéroes malos"},{w:"Sherlock",h:"Detective moderno en Londres"},{w:"Dr. House",h:"Médico cojo e irónico"},
+                {w:"Twin Peaks",h:"Pueblo raro y un asesinato"},{w:"Narcos",h:"Carteles y policías"},{w:"Severance",h:"Trabajo que borra tu memoria"},
+                {w:"True Detective",h:"Policías en caso oscuro"},{w:"The Last of Us Serie",h:"Viaje con niña inmune"},{w:"Dexter",h:"Forense que mata asesinos"},
+                {w:"Prison Break",h:"Tatuaje con planos de cárcel"},{w:"How I Met Your Mother",h:"Paraguas amarillo en bar"},{w:"The Big Bang Theory",h:"Físicos nerds vecinos"},
+                {w:"Succession",h:"Hijos peleando por imperio"},{w:"Westworld",h:"Parque de robots vaqueros"},{w:"Mr. Robot",h:"Hacker con capucha negra"},
+                {w:"Euphoria",h:"Adolescentes y excesos"},{w:"The Crown",h:"Realeza británica"}
+            ],
+            "Fantasía y Ciencia Ficción": [
+                {w:"Viaje en el Tiempo",h:"Ir al pasado o futuro"},{w:"Teletransportación",h:"Aparecer en otro lado al instante"},{w:"Dragón",h:"Reptil alado que escupe fuego"},
+                {w:"Sable de Luz",h:"Espada láser brillante"},{w:"Androide",h:"Robot que parece humano"},{w:"Invisibilidad",h:"No te pueden ver"},
+                {w:"Nave Nodriza",h:"Platillo gigante alienígena"},{w:"Telepatía",h:"Hablar con la mente"},{w:"Cíborg",h:"Mitad hombre, mitad máquina"},
+                {w:"Agujero de Gusano",h:"Túnel espacial corto"},{w:"Clonación",h:"Hacer una copia exacta"},{w:"Criogenia",h:"Congelar para el futuro"},
+                {w:"Anillo Único",h:"Joya para gobernarlos a todos"},{w:"Mago",h:"Varita y hechizos"},{w:"Apocalipsis",h:"Fin del mundo"},
+                {w:"Exoesqueleto",h:"Armadura robótica"},{w:"Dune",h:"Planeta de arena y gusanos"},{w:"Mutante",h:"Poderes genéticos raros"},
+                {w:"Holograma",h:"Imagen de luz 3D"},{w:"Rebelión de Máquinas",h:"Robots nos atacan"},{w:"Elfo",h:"Orejas puntiagudas, arcos"},
+                {w:"Portal Dimensional",h:"Puerta a otro mundo"},{w:"Parásito Alienígena",h:"Bicho dentro de tu cuerpo"},{w:"Campo de Fuerza",h:"Escudo invisible"},
+                {w:"Unicornio",h:"Caballo con cuerno mágico"},{w:"Fénix",h:"Ave que renace de cenizas"},{w:"Varita Mágica",h:"Palo para conjuros"},
+                {w:"Poción",h:"Frasco con líquido mágico"},{w:"Sirena",h:"Cola de pez en el océano"},{w:"Gravedad Cero",h:"Flotar sin peso"},
+                {w:"Rayo Láser",h:"Haz de energía concentrado"},{w:"Realidad Simulada",h:"Vivir dentro de un programa"},{w:"Hombre Invisible",h:"Vendas y gafas oscuras"},
+                {w:"Terraformación",h:"Hacer habitable otro planeta"},{w:"Inteligencia Colmena",h:"Todos piensan como uno"}
+            ],
+            "Lugares del Mundo": [
+                {w:"Antártida",h:"Hielo al sur del mundo"},{w:"Isla de Pascua",h:"Moais de piedra"},{w:"Desierto de Atacama",h:"Desierto súper seco"},
+                {w:"Pirámides de Egipto",h:"Tumbas triangulares"},{w:"Machu Picchu",h:"Ruinas incas"},{w:"Muralla China",h:"Pared muy larga de Asia"},
+                {w:"Torre Eiffel",h:"Metal alto en París"},{w:"Coliseo Romano",h:"Gladiadores en Roma"},{w:"Amazonas",h:"Selva gigante"},
+                {w:"Monte Everest",h:"Montaña más alta"},{w:"Fosa de las Marianas",h:"Lo más hondo del mar"},{w:"Torres del Paine",h:"Montañas de la Patagonia"},
+                {w:"Venecia",h:"Ciudad con canales de agua"},{w:"Las Vegas",h:"Casinos en el desierto"},{w:"Chichén Itzá",h:"Pirámide maya"},
+                {w:"Taj Mahal",h:"Tumba de mármol en India"},{w:"Alcatraz",h:"Cárcel en la isla"},{w:"Cataratas de Iguazú",h:"Mucha agua cayendo"},
+                {w:"Stonehenge",h:"Piedras circulares inglesas"},{w:"Acantilados de Moher",h:"Precipicios verdes de Irlanda"},{w:"Kioto",h:"Templos en Japón"},
+                {w:"Gran Cañón",h:"Hoyo gigante rojo en EEUU"},{w:"Tren Transiberiano",h:"Viaje muy largo de Rusia"},{w:"Estación Espacial",h:"Orbita la tierra con gente"},
+                {w:"Estatua de la Libertad",h:"Antorcha en Nueva York"},{w:"Torre de Pisa",h:"Edificio chueco en Italia"},{w:"Cristo Redentor",h:"Brazos abiertos en Brasil"},
+                {w:"Hollywood",h:"Letras blancas en colina"},{w:"Big Ben",h:"Reloj famoso de Londres"},{w:"Dubái",h:"Rascacielos en el desierto"},
+                {w:"Monte Fuji",h:"Volcán nevado japonés"},{w:"El Vaticano",h:"País pequeño dentro de Roma"},{w:"Desierto del Sahara",h:"Dunas infinitas en África"},
+                {w:"Cañón del Colorado",h:"Río entre rocas gigantes"},{w:"Petra",h:"Ciudad tallada en piedra rosa"}
+            ],
+            "Nostalgia y Retro": [
+                {w:"Casete",h:"Cinta para escuchar música"},{w:"VHS",h:"Películas en caja grande"},{w:"Teléfono Público",h:"Llamar con monedas"},
+                {w:"Tamagotchi",h:"Mascota virtual de llavero"},{w:"Walkman",h:"Casete portátil con audífonos"},{w:"Arcade",h:"Máquina de juegos con fichas"},
+                {w:"Cámara con Rollo",h:"Había que revelar las fotos"},{w:"Internet Dial-up",h:"Sonaba el teléfono al conectar"},{w:"Disquete",h:"Cuadradito para guardar poca info"},
+                {w:"Álbum de Láminas",h:"Pegar monitos repetidos"},{w:"Televisor de Tubo",h:"Tele gorda de antes"},{w:"MSN Messenger",h:"Zumbidos en el chat"},
+                {w:"Enciclopedia",h:"Libros pesados para tareas"},{w:"Game Boy",h:"Consola portátil blanco y verde"},{w:"Cibercafé",h:"Pagar por hora de PC"},
+                {w:"Tazos",h:"Círculos plásticos en las papas"},{w:"Radio a Pilas",h:"Para oír partidos con antena"},{w:"Soplar el Cartucho",h:"Arreglo mágico para consola"},
+                {w:"Agenda Telefónica",h:"Anotar números a mano"},{w:"Skate",h:"Tabla con ruedas"},{w:"Yo-Yo",h:"Sube y baja por el hilo"},
+                {w:"Grabadora Doble",h:"Copiar cintas en casa"},{w:"Blockbuster",h:"Arrendar películas físicas"},{w:"MP3",h:"Aparato para canciones digitales"},
+                {w:"Discman",h:"Lector portátil de CD"},{w:"Polaroid",h:"Foto que sale al instante"},{w:"Fotolog",h:"Subir una foto al día"},
+                {w:"Beeper",h:"Mensajes cortos en el cinturón"},{w:"Máquina de Escribir",h:"Teclas duras y tinta en papel"},{w:"Teléfono de Disco",h:"Girar el dedo en cada número"},
+                {w:"Trompo",h:"Madera que baila con lienza"},{w:"Bolitas de Cristal",h:"Jugar en la tierra al recreo"},{w:"View-Master",h:"Visor rojo con discos 3D"},
+                {w:"Atari",h:"Palanca negra y un botón rojo"},{w:"Encarta",h:"Enciclopedia en CD-ROM"}
+            ]
+        };
+
+        const cats = Object.keys(dict);
+
+        /* ==================== 3. ESTADO DEL JUEGO Y PERSISTENCIA ==================== */
+        let gameState = {
+            numPlayers: 6,
+            numThings: 1,
+            mod: 'none',
+            cat: '',
+            word: '',
+            hint: '',
+            players: [],
+            turnIdx: 0,
+            roleRev: false,
+            round: 1,
+            lastBurn: null
+        };
+
+        const defaultNames = [
+            'Blito', 'Deivid', 'Chepo', 'Tu Pareja',
+            'Sujeto 5', 'Sujeto 6', 'Sujeto 7', 'Sujeto 8',
+            'Sujeto 9', 'Sujeto 10', 'Sujeto 11', 'Sujeto 12'
+        ];
+        let pNames = JSON.parse(localStorage.getItem('base31_nombres') || localStorage.getItem('b31_names') || 'null') || [...defaultNames];
+
+        /* ==================== 4. MODAL INTEGRADO CRT (SIN ALERT/CONFIRM) ==================== */
+        function showModal(title, msg, btns = [{ t: 'ENTENDIDO', c: 'btn-crt', a: null }]) {
+            playKeySound();
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-msg').innerText = msg;
+            const bc = document.getElementById('modal-btns');
+            bc.innerHTML = '';
+            btns.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = b.c;
+                btn.innerText = b.t;
+                btn.onclick = () => {
+                    playKeySound();
+                    document.getElementById('crt-modal').classList.replace('flex', 'hidden');
+                    if (b.a) b.a();
+                };
+                bc.appendChild(btn);
+            });
+            document.getElementById('crt-modal').classList.replace('hidden', 'flex');
+        }
+
+        /* ==================== 5. NAVEGACIÓN Y CONFIGURACIÓN ==================== */
+        function bootSystem() {
+            initAudio();
+            playKeySound();
+            renderInputs();
+            nav('screen-menu');
+        }
+
+        function nav(id) {
+            playKeySound();
+            stopDebateTimer();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active');
+
+            if (['screen-menu', 'screen-rules', 'screen-setup', 'screen-category', 'screen-scores'].includes(id)) {
+                stopHeartbeat();
+                if (!isMuted && audioCtx) startMenuSound();
+            } else if (id !== 'screen-debate') {
+                stopMenuSound();
+            }
+
+            if (id === 'screen-scores') renderScores();
+        }
+
+        function renderInputs() {
+            const n = parseInt(document.getElementById('sel-players').value, 10);
+            const c = document.getElementById('player-inputs-container');
+            c.innerHTML = '';
+            for (let i = 0; i < n; i++) {
+                const safeVal = (pNames[i] || `Sujeto ${i + 1}`).replace(/"/g, '&quot;');
+                c.innerHTML += `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs glow-amber w-8 font-bold">#${i + 1}</span>
+                        <input type="text" class="input-crt pname" value="${safeVal}" oninput="savePlayerNamesLive()">
+                    </div>
+                `;
+            }
+        }
+
+        function savePlayerNamesLive() {
+            playKeySound();
+            const inps = document.querySelectorAll('.pname');
+            inps.forEach((inp, i) => {
+                pNames[i] = inp.value;
+            });
+            localStorage.setItem('base31_nombres', JSON.stringify(pNames));
+        }
+
+        function handleSetupChange() {
+            playKeySound();
+            const inps = document.querySelectorAll('.pname');
+            inps.forEach((inp, i) => {
+                pNames[i] = inp.value.trim() || `Sujeto ${i + 1}`;
+            });
+            localStorage.setItem('base31_nombres', JSON.stringify(pNames));
+            renderInputs();
+        }
+
+        function validateSetup() {
+            const inps = document.querySelectorAll('.pname');
+            inps.forEach((inp, i) => {
+                pNames[i] = inp.value.trim() || `Sujeto ${i + 1}`;
+            });
+            localStorage.setItem('base31_nombres', JSON.stringify(pNames));
+
+            const t = parseInt(document.getElementById('sel-things').value, 10);
+            const p = parseInt(document.getElementById('sel-players').value, 10);
+            const m = document.getElementById('sel-mod').value;
+
+            if (t >= p - 1) {
+                return showModal('ERROR DE PARÁMETROS', 'Demasiadas Cosas para tan pocos humanos.');
+            }
+            if (m !== 'none' && p < 5) {
+                return showModal('ERROR DE PARÁMETROS', 'El Paranoico y La Simbiosis requieren mínimo 5 jugadores.');
+            }
+
+            gameState.numPlayers = p;
+            gameState.numThings = t;
+            gameState.mod = m;
+
+            renderCategoryList();
+            nav('screen-category');
+        }
+
+        /* ==================== 6. ARCHIVOS DISPONIBLES (35/35 Y BOTÓN RESTAURAR) ==================== */
+        function getHistory() {
+            return JSON.parse(localStorage.getItem('base31_historial') || localStorage.getItem('b31_hist') || '{}');
+        }
+
+        function saveHistory(hist) {
+            localStorage.setItem('base31_historial', JSON.stringify(hist));
+        }
+
+        function renderCategoryList() {
+            const hist = getHistory();
+            let html = `<button class="btn-crt btn-amber py-3.5" onclick="startGame('RANDOM')">🎲 SISTEMA ALEATORIO (SORPRESA)</button>`;
+            cats.forEach(c => {
+                const total = dict[c].length; // 35
+                const usedCount = (hist[c] || []).length;
+                const remaining = Math.max(0, total - usedCount);
+                html += `
+                    <button class="btn-crt flex justify-between items-center py-3" onclick="startGame('${c}')">
+                        <span class="text-left">${c.toUpperCase()}</span>
+                        <span class="text-xs glow-amber font-bold">[${remaining}/${total}]</span>
+                    </button>
+                `;
+            });
+            document.getElementById('category-list').innerHTML = html;
+        }
+
+        function confirmRestoreCards() {
+            showModal(
+                'RESTAURAR ARCHIVOS',
+                '¿RESTAURAR TODAS LAS TARJETAS A 35/35?',
+                [
+                    { t: 'CANCELAR', c: 'btn-crt', a: null },
+                    {
+                        t: 'CONFIRMAR',
+                        c: 'btn-crt btn-amber',
+                        a: () => {
+                            localStorage.removeItem('base31_historial');
+                            localStorage.removeItem('b31_hist');
+                            renderCategoryList();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function navCategory() {
+            renderCategoryList();
+            nav('screen-category');
+        }
+
+        /* ==================== 7. INICIO DE PARTIDA Y ASIGNACIÓN DE ROLES ==================== */
+        function startGame(catSel) {
+            playKeySound();
+            const c = catSel === 'RANDOM' ? cats[Math.floor(Math.random() * cats.length)] : catSel;
+            const hist = getHistory();
+            if (!hist[c]) hist[c] = [];
+
+            let av = dict[c].filter(x => !hist[c].includes(x.w));
+            if (av.length === 0) {
+                hist[c] = [];
+                av = dict[c];
+            }
+
+            const item = av[Math.floor(Math.random() * av.length)];
+            hist[c].push(item.w);
+            saveHistory(hist);
+
+            gameState.cat = c;
+            gameState.word = item.w;
+            gameState.hint = item.h;
+            gameState.round = 1;
+            gameState.turnIdx = 0;
+            gameState.lastBurn = null;
+
+            const raw = [];
+            for (let i = 0; i < gameState.numPlayers; i++) {
+                raw.push({
+                    name: pNames[i],
+                    role: 'Investigador',
+                    alive: true,
+                    partner: null,
+                    won: false
+                });
+            }
+
+            const shuf = [...Array(gameState.numPlayers).keys()].sort(() => Math.random() - 0.5);
+            const tIdxs = [];
+            for (let i = 0; i < gameState.numThings; i++) {
+                const x = shuf.pop();
+                raw[x].role = 'La Cosa';
+                tIdxs.push(x);
+            }
+
+            if (gameState.mod === 'paranoico') {
+                raw[shuf.pop()].role = 'El Paranoico';
+            } else if (gameState.mod === 'simbiosis') {
+                const s = shuf.pop();
+                raw[s].role = 'Simbiosis Humana';
+                raw[s].partner = raw[tIdxs[0]].name;
+                raw[tIdxs[0]].partner = raw[s].name;
+            }
+
+            gameState.players = raw.sort(() => Math.random() - 0.5);
+
+            stopMenuSound();
+            advanceTurn();
+        }
+
+        function advanceTurn() {
+            if (gameState.turnIdx >= gameState.players.length) {
+                return initDebate(true);
+            }
+            document.getElementById('pass-name').innerText = gameState.players[gameState.turnIdx].name;
+            nav('screen-pass');
+        }
+
+        function openReveal() {
+            gameState.roleRev = false;
+            document.getElementById('reveal-name').innerText = gameState.players[gameState.turnIdx].name;
+            document.getElementById('role-locked').classList.remove('hidden');
+            document.getElementById('role-unlocked').classList.add('hidden');
+            document.getElementById('role-unlocked').classList.remove('flex');
+
+            const btn = document.getElementById('btn-toggle-role');
+            btn.classList.remove('hidden', 'btn-danger');
+            btn.classList.add('btn-amber');
+            btn.innerText = 'TOCAR PARA REVELAR';
+
+            document.getElementById('btn-next-turn').classList.add('hidden');
+            nav('screen-reveal');
+        }
+
+        function toggleRole() {
+            playKeySound();
+            const p = gameState.players[gameState.turnIdx];
+            if (!gameState.roleRev) {
+                gameState.roleRev = true;
+                document.getElementById('role-locked').classList.add('hidden');
+                document.getElementById('role-unlocked').classList.remove('hidden');
+                document.getElementById('role-unlocked').classList.add('flex');
+
+                const btn = document.getElementById('btn-toggle-role');
+                btn.innerText = 'OCULTAR DATOS';
+                btn.classList.replace('btn-amber', 'btn-danger');
+
+                const bdg = document.getElementById('role-badge');
+                const det = document.getElementById('role-details');
+
+                if (p.role === 'La Cosa') {
+                    // REGLA CRÍTICA: LA COSA NUNCA VE LA CATEGORÍA
+                    bdg.className = 'text-2xl sm:text-3xl font-bold glow-red';
+                    bdg.innerText = '☣ ERES LA COSA ☣';
+                    let h = `
+                        <p class="glow-amber font-bold text-xs tracking-wider">PISTA DE CAMUFLAJE:</p>
+                        <p class="text-base border border-[#ffb000] bg-[#140e02] p-2.5 mt-1.5 rounded">"${gameState.hint}"</p>
+                    `;
+                    if (p.partner) {
+                        h += `<p class="text-xs mt-2.5 border border-[#ff3333] bg-[#1c0505] p-1.5 rounded">Simbiosis Humana: <strong>${p.partner}</strong> te protege.</p>`;
+                    }
+                    det.innerHTML = h;
+                } else if (p.role === 'El Paranoico') {
+                    bdg.className = 'text-2xl font-bold glow-amber';
+                    bdg.innerText = '⚠ ERES EL PARANOICO';
+                    det.innerHTML = `
+                        <p class="text-xs glow-amber">CATEGORÍA: ${gameState.cat.toUpperCase()}</p>
+                        <p class="text-xl font-bold glow-green border border-[#197a19] p-2 my-1.5 rounded">${gameState.word}</p>
+                        <p class="text-xs border border-[#ffb000] bg-[#140e02] p-2 rounded">OBJETIVO: Logra que el grupo queme a un humano inocente.</p>
+                    `;
+                } else if (p.role === 'Simbiosis Humana') {
+                    bdg.className = 'text-2xl font-bold glow-amber';
+                    bdg.innerText = '🧬 LA SIMBIOSIS';
+                    det.innerHTML = `
+                        <p class="text-xs glow-amber">CATEGORÍA: ${gameState.cat.toUpperCase()}</p>
+                        <p class="text-xl font-bold glow-green border border-[#197a19] p-2 my-1.5 rounded">${gameState.word}</p>
+                        <p class="text-xs border border-[#ff3333] bg-[#1c0505] p-2 rounded glow-red">La Cosa es <strong>${p.partner}</strong>. ¡Miente para protegerla!</p>
+                    `;
+                } else {
+                    bdg.className = 'text-2xl font-bold glow-green';
+                    bdg.innerText = '🔬 INVESTIGADOR';
+                    det.innerHTML = `
+                        <p class="text-xs glow-amber">CATEGORÍA: ${gameState.cat.toUpperCase()}</p>
+                        <p class="text-2xl font-bold glow-green border border-[#33ff33] bg-[#061406] p-3 my-2 rounded">${gameState.word}</p>
+                    `;
+                }
+            } else {
+                document.getElementById('role-locked').classList.remove('hidden');
+                document.getElementById('role-unlocked').classList.add('hidden');
+                document.getElementById('role-unlocked').classList.remove('flex');
+                document.getElementById('btn-toggle-role').classList.add('hidden');
+                document.getElementById('btn-next-turn').classList.remove('hidden');
+                gameState.turnIdx++;
+            }
+        }
+
+        /* ==================== 8. DEBATE CON CRONÓMETRO PROGRESIVO (3M / 2M / 1M) ==================== */
+        let debateTimerInterval = null;
+        let debateSecondsLeft = 180;
+
+        function getRoundDurationSeconds(round) {
+            if (round === 1) return 180; // 3 minutos (03:00)
+            if (round === 2) return 120; // 2 minutos (02:00)
+            return 60;                   // 1 minuto (01:00)
+        }
+
+        function formatSeconds(sec) {
+            const safeSec = Math.max(0, sec);
+            const m = Math.floor(safeSec / 60);
+            const s = safeSec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateDebateTimerUI() {
+            const timerEl = document.getElementById('debate-timer');
+            const msgEl = document.getElementById('debate-timer-msg');
+            if (!timerEl || !msgEl) return;
+
+            timerEl.innerText = formatSeconds(debateSecondsLeft);
+
+            if (debateSecondsLeft <= 0) {
+                timerEl.className = 'text-4xl sm:text-5xl font-bold tracking-widest glow-red';
+                msgEl.className = 'text-[11px] sm:text-xs font-bold tracking-wider mt-0.5 glow-red animate-pulse';
+                msgEl.innerText = '¡TIEMPO AGOTADO! PROCEDAN A VOTAR';
+            } else if (debateSecondsLeft <= 10) {
+                timerEl.className = 'text-4xl sm:text-5xl font-bold tracking-widest glow-red timer-critical';
+                msgEl.className = 'text-[11px] tracking-wider mt-0.5 glow-red font-bold';
+                msgEl.innerText = '⚠ ÚLTIMOS SEGUNDOS DE ANÁLISIS ⚠';
+            } else if (debateSecondsLeft <= 30) {
+                timerEl.className = 'text-4xl sm:text-5xl font-bold tracking-widest glow-amber';
+                msgEl.className = 'text-[11px] tracking-wider mt-0.5 glow-amber';
+                msgEl.innerText = 'TIEMPO RESTANTE DE ANÁLISIS';
+            } else {
+                timerEl.className = 'text-4xl sm:text-5xl font-bold tracking-widest glow-green';
+                msgEl.className = 'text-[11px] tracking-wider mt-0.5 opacity-85';
+                msgEl.innerText = 'TIEMPO RESTANTE DE ANÁLISIS';
+            }
+        }
+
+        function startDebateTimer(resetToRoundMax = true) {
+            stopDebateTimer();
+            if (resetToRoundMax) {
+                debateSecondsLeft = getRoundDurationSeconds(gameState.round);
+            }
+            updateDebateTimerUI();
+
+            if (debateSecondsLeft <= 0) return;
+
+            debateTimerInterval = setInterval(() => {
+                debateSecondsLeft--;
+                updateDebateTimerUI();
+
+                if (debateSecondsLeft > 0 && debateSecondsLeft <= 10) {
+                    playTimerBeep();
+                } else if (debateSecondsLeft <= 0) {
+                    stopDebateTimer();
+                    playTimeUpAlarm();
+                }
+            }, 1000);
+        }
+
+        function stopDebateTimer() {
+            if (debateTimerInterval) {
+                clearInterval(debateTimerInterval);
+                debateTimerInterval = null;
+            }
+        }
+
+        function initDebate(resetTimer = true) {
+            document.getElementById('debate-cat').innerText = `CATEGORÍA: ${gameState.cat.toUpperCase()}`;
+            document.getElementById('debate-round').innerText = `RONDA ${gameState.round} DE 3`;
+            const ls = document.getElementById('debate-list');
+            ls.innerHTML = '';
+            gameState.players.forEach(p => {
+                ls.innerHTML += `
+                    <div class="flex justify-between py-1.5 border-b border-[#142814]">
+                        <span class="${p.alive ? '' : 'line-through opacity-50'}">${p.name}</span>
+                        ${p.alive ? '<span class="glow-green font-bold">[VIVO]</span>' : '<span class="glow-red opacity-80">[QUEMADO]</span>'}
+                    </div>
+                `;
+            });
+            nav('screen-debate');
+            startHeartbeat(gameState.round);
+            startDebateTimer(resetTimer);
+        }
+
+        function goToVote() {
+            stopDebateTimer();
+            nav('screen-vote');
+            buildVoteList();
+        }
+
+        function resumeDebateFromVote() {
+            initDebate(false);
+        }
+
+        /* ==================== 9. VOTACIÓN E INCINERACIÓN ==================== */
+        function buildVoteList() {
+            const ls = document.getElementById('vote-list');
+            ls.innerHTML = '';
+            gameState.players.forEach((p, i) => {
+                if (p.alive) {
+                    ls.innerHTML += `
+                        <button class="btn-crt btn-danger flex justify-between items-center py-3.5" onclick="confirmBurn(${i})">
+                            <span>🔥 ${p.name}</span>
+                            <span class="text-xs">[INCINERAR]</span>
+                        </button>
+                    `;
+                }
+            });
+        }
+
+        function confirmBurn(i) {
+            showModal(
+                'CONFIRMAR INCINERACIÓN',
+                `¿Disparar el lanzallamas contra ${gameState.players[i].name}?`,
+                [
+                    { t: 'CANCELAR', c: 'btn-crt', a: null },
+                    { t: '🔥 QUEMAR', c: 'btn-crt btn-danger', a: () => execBurn(i) }
+                ]
+            );
+        }
+
+        function execBurn(i) {
+            stopHeartbeat();
+            stopDebateTimer();
+            const p = gameState.players[i];
+            p.alive = false;
+            gameState.lastBurn = p;
+
+            document.getElementById('burn-name').innerText = p.name;
+            const bb = document.getElementById('burn-box');
+            const bdg = document.getElementById('burn-badge');
+            const inf = document.getElementById('burn-info');
+
+            bb.classList.remove('burning-bg');
+            void bb.offsetWidth;
+            bb.classList.add('burning-bg');
+
+            if (p.role === 'La Cosa') {
+                bb.style.borderColor = '#ff3333';
+                bdg.className = 'text-xl font-bold p-3 border border-[#ff3333] glow-red bg-[#2a0606] rounded';
+                bdg.innerText = '☣ SANGRE ALIENÍGENA: ERA LA COSA ☣';
+                inf.innerText = 'El organismo mutante ha sido calcinado.';
+                playBurn(true);
+            } else {
+                bb.style.borderColor = '#ffb000';
+                bdg.className = 'text-xl font-bold p-3 border border-[#ffb000] glow-amber bg-[#241804] rounded';
+                bdg.innerText = '🩸 SANGRE HUMANA: ERA INOCENTE 🩸';
+                inf.innerText = 'Han quemado a un miembro de la expedición (0 puntos para él).';
+                playBurn(false);
+            }
+            nav('screen-burn');
+        }
+
+        function evaluateTurn() {
+            const tAlive = gameState.players.filter(p => p.role === 'La Cosa' && p.alive).length;
+            const hAlive = gameState.players.filter(p => p.role !== 'La Cosa' && p.alive).length;
+            const b = gameState.lastBurn;
+
+            if (tAlive === 0) {
+                return endMatch('INVESTIGADORES', 'CONTENCIÓN EXITOSA', 'Todas Las Cosas fueron exterminadas.');
+            }
+            if (b && b.role !== 'La Cosa' && gameState.mod === 'paranoico') {
+                return endMatch('PARANOICO', 'PARANOIA FATAL', `Quemaron a un humano (${b.name}). ¡El Paranoico triunfa junto a La Cosa!`);
+            }
+            if (gameState.round >= 3 || hAlive <= 1) {
+                if (gameState.mod === 'simbiosis') {
+                    const symPlayer = gameState.players.find(p => p.role === 'Simbiosis Humana');
+                    const thingPartner = symPlayer ? gameState.players.find(p => p.name === symPlayer.partner && p.alive) : null;
+                    if (symPlayer && thingPartner) {
+                        return endMatch('SIMBIOSIS', 'SIMBIOSIS TRIUNFA', 'La pareja simbiótica engañó a la base y robó la victoria.');
+                    }
+                }
+                return endMatch('LA_COSA', 'ASIMILACIÓN TOTAL', 'Se agotaron las 3 rondas y La Cosa sobrevivió.');
+            }
+
+            gameState.round++;
+            initDebate(true);
+        }
+
+        /* ==================== 10. FIN DE PARTIDA Y PUNTAJES ==================== */
+        function getStoredScores() {
+            return JSON.parse(localStorage.getItem('base31_puntos') || localStorage.getItem('b31_pts') || '{}');
+        }
+
+        function endMatch(winSide, title, desc) {
+            stopHeartbeat();
+            stopDebateTimer();
+            if (!isMuted && audioCtx) startMenuSound();
+
+            const tEl = document.getElementById('end-title');
+            tEl.innerText = title;
+            tEl.className = winSide === 'INVESTIGADORES' ? 'text-3xl font-bold glow-green mt-1' : 'text-3xl font-bold glow-red mt-1';
+            document.getElementById('end-desc').innerText = desc;
+            document.getElementById('end-word').innerText = `${gameState.word} (${gameState.cat})`;
+
+            gameState.players.forEach(p => {
+                p.won = false;
+                if (!p.alive) return; // Quemado = 0 puntos
+                if (winSide === 'INVESTIGADORES' && p.role === 'Investigador') p.won = true;
+                else if (winSide === 'LA_COSA' && p.role === 'La Cosa') p.won = true;
+                else if (winSide === 'PARANOICO' && (p.role === 'La Cosa' || p.role === 'El Paranoico')) p.won = true;
+                else if (winSide === 'SIMBIOSIS' && (p.role === 'Simbiosis Humana' || p.role === 'La Cosa')) p.won = true;
+            });
+
+            const sc = getStoredScores();
+            gameState.players.forEach(p => {
+                if (sc[p.name] === undefined) sc[p.name] = 0;
+                if (p.won) sc[p.name]++;
+            });
+            localStorage.setItem('base31_puntos', JSON.stringify(sc));
+
+            const wLs = document.getElementById('end-winners');
+            wLs.innerHTML = '';
+            const wins = gameState.players.filter(p => p.won);
+            if (wins.length === 0) {
+                wLs.innerHTML = '<p class="text-xs glow-amber">Nadie del bando ganador sobrevivió para reclamar puntos.</p>';
+            } else {
+                wins.forEach(w => {
+                    wLs.innerHTML += `
+                        <div class="flex justify-between items-center bg-[#0c220c] border border-[#33ff33] px-2.5 py-1.5 rounded">
+                            <span class="glow-green font-bold">${w.name} (${w.role})</span>
+                            <span class="glow-amber font-bold">+1 PT</span>
+                        </div>
+                    `;
+                });
+            }
+
+            const rLs = document.getElementById('end-roles');
+            rLs.innerHTML = '';
+            gameState.players.forEach(p => {
+                rLs.innerHTML += `
+                    <div class="flex justify-between py-1 border-b border-[#142814]">
+                        <span>${p.name}: <span class="${p.role === 'La Cosa' ? 'glow-red' : 'glow-amber'}">${p.role}</span></span>
+                        <span class="${p.alive ? 'text-[#88ff88]' : 'text-[#ff7777]'}">${p.alive ? 'VIVO' : 'QUEMADO (0 PT)'}</span>
+                    </div>
+                `;
+            });
+
+            nav('screen-end');
+        }
+
+        function renderScores() {
+            const sc = getStoredScores();
+            const ent = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+            const c = document.getElementById('score-list');
+            if (ent.length === 0) {
+                c.innerHTML = '<p class="text-center opacity-75 mt-5">Base de datos vacía.</p>';
+                return;
+            }
+            c.innerHTML = '';
+            ent.forEach(([n, p], i) => {
+                const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : `#${i + 1}`));
+                c.innerHTML += `
+                    <div class="flex justify-between items-center border border-[#194d19] px-3 py-2.5 bg-[#061006] rounded">
+                        <span>${medal} <strong>${n}</strong></span>
+                        <span class="glow-green font-bold">${p} PTS</span>
+                    </div>
+                `;
+            });
+        }
+
+        function resetScores() {
+            showModal(
+                'BORRAR REGISTROS',
+                '¿Eliminar todos los puntajes del Registro de Supervivencia?',
+                [
+                    { t: 'CANCELAR', c: 'btn-crt', a: null },
+                    {
+                        t: 'BORRAR',
+                        c: 'btn-crt btn-danger',
+                        a: () => {
+                            localStorage.removeItem('base31_puntos');
+                            localStorage.removeItem('b31_pts');
+                            renderScores();
+                        }
+                    }
+                ]
+            );
+        }
+    </script>
+</body>
+</html>
